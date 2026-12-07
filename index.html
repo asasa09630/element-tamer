@@ -279,7 +279,7 @@ details.daily{margin:0 0 8px;box-shadow:0 0 0 2px #ffc93c}details.daily>summary{
 <script>
 {
 // ---------- 正式化重置：這台裝置的存檔版本不是 1，就清掉舊紀錄重新開始（暱稱、簡潔顯示設定保留） ----------
-try{if(localStorage.getItem('ets-ver')!=='1'){['ets-save3','ets-prog','ets-lb','ets-pvp','ets-daily','ets-tut','ets-tdaw','ets-td'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('ets-ver','1')}}catch(e){}
+try{if(localStorage.getItem('ets-ver')!=='2'){['ets-save3','ets-prog','ets-lb','ets-pvp','ets-daily','ets-tut','ets-tdaw','ets-td'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('ets-ver','2')}}catch(e){}
 const W=800,H=400,GY=300,SX=[120,215,310];
 const EL={fire:{n:'火',c:'#ff6b3d',d:'#c4421c'},water:{n:'水',c:'#3aa0ff',d:'#1f6dc0'},wood:{n:'木',c:'#43b85a',d:'#2b7d3b'},
  thunder:{n:'雷',c:'#e0a800',d:'#9c7400'},rock:{n:'岩',c:'#a0805a',d:'#6b5236'},ice:{n:'冰',c:'#3fbcd6',d:'#24879e'},
@@ -527,9 +527,9 @@ const getI=u=>box.find(x=>x.uid===u);
 let ld=0,gem=0; // ld：1 = 已經送過光／暗新怪；gem：鑽石（抽獎用）
 function save(){try{localStorage.setItem('ets-save3',JSON.stringify({box,stones,mpity,uidN,form,gp,shard,ld,gem}))}catch(e){}}
 function load(){
- try{const s=JSON.parse(localStorage.getItem('ets-save3')||'null');if(s&&s.box&&s.box.length>=3&&s.box[0].parts){({box,stones,mpity,uidN,form}=s);gp=s.gp||0;shard=s.shard||0;gem=s.gem??1000;ld=s.ld||0;if(!ld){box.push(mkInst('bird'),mkInst('cat'));ld=1;save()}return}}catch(e){}
+ try{const s=JSON.parse(localStorage.getItem('ets-save3')||'null');if(s&&s.box&&s.box.length>=3&&s.box[0].parts){({box,stones,mpity,uidN,form}=s);gp=s.gp||0;shard=s.shard||0;gem=s.gem??300;ld=s.ld||0;if(!ld){box.push(mkInst('bird'),mkInst('cat'));ld=1;save()}return}}catch(e){}
  box=['turtle','fox','fish'].map(k=>mkInst(k));
- stones=5;gem=1000;ld=1;form=[box[2].uid,box[1].uid,box[0].uid];save();
+ stones=5;gem=300;ld=1;form=[box[2].uid,box[1].uid,box[0].uid];save();
 }
 const mutChance=()=>Math.min(100,10+mpity*5);
 // 生出孩子的部位（不改背包，融合畫面估機率也用這個）
