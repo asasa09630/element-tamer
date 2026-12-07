@@ -130,6 +130,8 @@ button.on{background:var(--gold);color:#2a1d00;box-shadow:none}
 .rc{text-align:left;display:block;padding:8px;line-height:1.35;height:auto}
 .rc.in{box-shadow:0 0 0 2px var(--gold);background:light-dark(#fff8e0,#2b2814)}
 .rc .sk2{font-size:12px;margin-top:3px}
+.ipk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:stretch}.ipk .skh{flex-basis:100%;font-size:13px;color:var(--ink)}.ipk button{flex:1 1 180px;text-align:left;display:block;padding:6px 8px;height:auto}.ipk button.on{outline:3px solid #ffc93c;background:#fff6d8}.ipk button small{color:#e0573c}
+.fres .rc{max-width:340px}
 .rc .weak{font-size:11px;color:#e0573c;margin-top:2px}
 .tt{font-size:10px;padding:0 4px;border-radius:5px;margin-left:2px;box-shadow:0 0 0 1px var(--line);color:var(--mute);font-weight:700}
 .hint{font-size:13px;color:var(--mute);margin:2px 0}
@@ -190,7 +192,7 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
 <body>
 <div class="wrap">
 <h1>元素馴獸師（試玩）</h1>
-<p class="sub">每隻怪有 6 個部位，本命部位固定，另外隨機 3 個部位「覺醒」變成招式。打關卡拿融合石和新怪物，到「背包・融合」把兩隻怪融合，部位會遺傳。</p>
+<p class="sub">每隻怪有 6 個部位，本命部位固定，另外隨機 3 個部位「覺醒」變成招式。打關卡拿融合石和新怪物，到「背包・融合」把不要的怪的招式<b>傳承</b>給主力。</p>
 <div class="tabs"><button id="tabB" class="on">戰鬥</button><button id="tabF">背包・融合</button><button id="tabP">PvP</button><button id="tabG">抽獎</button><button id="tabT">塔防</button><button id="tabR">排行榜</button></div>
 <div id="legend" class="legend"><span>🎯單體</span><span>💥全體</span><span>🛡護盾</span><span>💚補血</span><span>😵暈</span><span>🐢變慢</span><span>❄冰凍</span><span>🔻破防</span><span>⚡加速</span><button id="detB"></button></div>
 <div id="fuseV" hidden></div><div id="gachaV" hidden></div><div id="rankV" hidden></div><div id="tdV" hidden><div id="tdStage"></div><div id="tdBody"></div></div><div id="pvpV" hidden><div id="pvStage" hidden></div><div id="pvBody"></div></div>
@@ -201,7 +203,8 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
 </div>
 <details><summary>怎麼玩</summary><ul>
 <li>8 個屬性相剋（剋到 1.5 倍，被剋 0.67 倍）：<b>火</b>剋木、冰；<b>水</b>剋火、岩；<b>木</b>剋水、岩；<b>雷</b>剋水、冰；<b>岩</b>剋火、雷；<b>冰</b>剋木、雷。<b>光</b>和<b>暗</b>互剋（打對方都 1.5 倍），對其他 6 個屬性都是普通。</li>
-<li>不同屬性融合會得到<b>副屬性</b>（名字旁的小圓圈）。被打的時候兩個屬性的倍率相乘，可能更耐打，也可能更怕某個屬性。</li>
+<li><b>傳承</b>：選主角＋素材，從素材挑 1 招放到主角同一個位置（素材會消失）。主角等級、進化保留，數值 +5%，最多 3 次。10% 機率傳過來的招升一級稀有度。</li>
+<li>素材屬性不同時，傳承有 30% 機率讓主角得到<b>副屬性</b>（名字旁的小圓圈）。被打的時候兩個屬性的倍率相乘，可能更耐打，也可能更怕某個屬性。</li>
 <li>每隻怪有 6 個部位：頭飾、眼、嘴、背、尾巴、手腳。<b>本命部位</b>固定，另外 3 個部位隨機<b>覺醒</b>變成招式。出戰前從 3 招選 2 招帶進關卡。</li>
 <li>技能說明裡的傷害、回血、護盾數字是「攻擊力 × 倍率」，實際還會受到防禦、暴擊、相剋影響。</li>
 <li><b>等級和進化</b>：打完關卡上場的怪都拿經驗（過關拿比較多，倒下的拿一半），每升 1 級數值 +4%，最高 Lv 20。到 <b>Lv 10 可以進化</b>：改名、變大、數值再 +15%，而且多覺醒 1 個部位（招式選擇變多）。融合出的孩子等級是父母較高那隻的一半，進化不會遺傳。</li>
@@ -419,7 +422,7 @@ const RK=['普通','稀有','史詩','傳說'],MAXGEN=3,RW={'普通':1,'稀有':
 let bKind='',bEl='',fKind='',fEl='',box=[],stones=0,mpity=0,uidN=1,fuseSel=[],lastFuse=null,tab='battle',evoMsg='',fHide=true,fSort=true;
 // 融合頁的背包清單：可以隱藏第 3 代完成品；稀有度排序 = 覺醒招式的稀有度由高到低逐一比（傳說多的在前），一樣就比代數小的在前
 const rkList=x=>awk(x).map(s=>RK.indexOf(s.r)).sort((a,b)=>b-a);
-function fList(){let l=box.filter(x=>fuseSel.includes(x.uid)||(!fHide||dMode||x.gen<MAXGEN)&&(!fKind||x.kind===fKind)&&(!fEl||x.el===fEl));
+function fList(){let l=box.filter(x=>fuseSel.includes(x.uid)||(!fHide||dMode||fuseSel.length===1||(x.gen||0)<MAXGEN)&&(!fKind||x.kind===fKind)&&(!fEl||x.el===fEl));
  if(fSort)l=l.slice().sort((a,b)=>{const p=rkList(a),q=rkList(b);for(let i=0;i<Math.max(p.length,q.length);i++){const d=(q[i]??-1)-(p[i]??-1);if(d)return d}return(a.gen||0)-(b.gen||0)});
  return l}
 const pick=ws=>{let s=ws.reduce((a,b)=>a+b.w,0),r=Math.random()*s;for(const x of ws){r-=x.w;if(r<=0)return x.v}return ws[ws.length-1].v};
@@ -489,6 +492,21 @@ function tagOdds(a,b,tags){ // 模擬 300 次，估孩子覺醒到某類型的�
  for(let i=0;i<300;i++){const c=breed(a,b,Math.random()<.5?a:b,false),ts=new Set(c.awake.map(p=>c.parts[p].tag));tags.forEach(t=>{if(ts.has(t))n[t]++})}
  tags.forEach(t=>n[t]=Math.round(n[t]/3));return n;
 }
+// ---------- 傳承：主角留著，素材消失；從素材的覺醒招挑 1 招，放到主角同一個位置 ----------
+let fPick='',fDrop='';
+const inhOK=(m,d,p)=>p!==DEF[m.kind].core.pos&&slots(m.kind).includes(p);
+function inhApply(m,d,p,drop,luck){ // 直接改 m；luck=true 才擲幸運和副屬性
+ let part={...d.parts[p],ih:1},lucky=false,gotAcc=false;
+ if(luck&&Math.random()<.1){const nr=RK[RK.indexOf(part.r)+1];if(nr){const op=DEF[d.kind].pool.filter(q=>q.pos===p&&q.r===nr);if(op.length){part={...op[Math.random()*op.length|0],ih:1};lucky=true}}}
+ const was=m.awake.includes(p);m.parts[p]=part;
+ if(!was){const i=m.awake.indexOf(drop);if(i>=0)m.awake[i]=p;m.eq=(m.eq||[]).map(q=>q===drop?p:q)}
+ m.eq=(m.eq||[]).filter(q=>m.awake.includes(q));if(m.eq.length<2)m.eq=bestEq(m);
+ if(luck&&d.el!==m.el&&!m.acc&&Math.random()<.3){m.acc=d.el;gotAcc=true}
+ m.gen=(m.gen||0)+1;return{lucky,gotAcc,part}}
+function inherit(m,d,p,drop){
+ const r=inhApply(m,d,p,drop,true);box=box.filter(y=>y!==d);
+ form=form.map(u=>getI(u)?u:null);for(let i=0;i<3;i++)if(form[i]==null)form[i]=box.find(y=>!form.includes(y.uid)).uid;
+ return{x:m,...r}}
 function fuse(a,b){
  const main=Math.random()<.5?a:b,oth=main===a?b:a,pure=a.el===b.el,c=breed(a,b,main,true);
  if(!pure){if(c.mut)mpity=0;else mpity++}
@@ -500,7 +518,7 @@ function fuse(a,b){
  form=form.map(u=>getI(u)?u:null);for(let i=0;i<3;i++)if(form[i]==null)form[i]=box.find(y=>!form.includes(y.uid)).uid;
  return{x,mut:!!c.mut};
 }
-const genTxt=x=>x.gen>=MAXGEN?`第 ${x.gen} 代・完成品`:`第 ${x.gen} 代・還能融合 ${MAXGEN-x.gen} 次`;
+const genTxt=x=>(x.gen||0)>=MAXGEN?`傳承已滿（${MAXGEN}/${MAXGEN}）`:`已傳承 ${x.gen||0}/${MAXGEN}`;
 // 技能完整說明：v = 攻擊力 × 倍率（還沒算防禦、暴擊、相剋）
 function sdesc(s,atk,spd){
  const v=`<b>${Math.round(atk*s.p)}</b>`,A=n=>`<b>${Math.round(atk*n)}</b>`;
@@ -557,29 +575,37 @@ function fuseUI(){
   $('dGo').onclick=()=>{if(pc&&!dAsk){dAsk=true;fuseUI();return}dismantle();fuseUI()};
   $('dModeB').onclick=()=>{dMode=false;dSel.clear();dAsk=false;dMsg='';fuseUI()};bBind($('fuseV'),k=>{fKind=k;fuseUI()},e=>{fEl=e;fuseUI()});$('fSortB').onclick=()=>{fSort=!fSort;fuseUI()};
   return}
- const [a,b]=fuseSel.map(getI);let info='選兩隻怪物（任何種族、屬性都可以）。融合後會變成其中一隻的種族，6 個部位會遺傳，再重新挑 3 個覺醒。';
- if(a&&b){const pure=a.el===b.el,tags=[...new Set([...awk(a),...awk(b)].map(s=>s.tag))],od=tagOdds(a,b,tags);
-  info=`結果種族：<b>${a.name}或${b.name}</b>（隨機）・<b>第 ${Math.max(a.gen,b.gen)+1} 代</b>・<b>Lv ${Math.max(1,Math.floor(Math.max(lvOf(a),lvOf(b))/2))}</b>（進化不遺傳）<br>`+
-  (a.kind===b.kind?'同種族：每個部位 85% 照抄爸爸或媽媽的，15% 重抽<br>':'不同種族：部位一半沿用，一半重抽<br>')+
-  (pure?'同屬性：<b>純血加成</b>，重抽時比較容易抽到高稀有度部位<br>':`不同屬性：會得到<b>副屬性</b>；有 <b>${mutChance()}%</b> 突變，長出對方種族的部位<br>`)+
-  `父母覺醒的類型：${tags.map(t=>`<b>${t}</b>（孩子覺醒到約 ${od[t]}%）`).join('、')}`}
- $('fuseV').innerHTML=`<div class="fhead"><b>融合石：${stones}</b><span class="hint">打過關卡可以拿融合石，每次融合用 1 顆</span></div>
- <div class="fslots">${[0,1].map(i=>`<div class="fs">${fuseSel[i]&&getI(fuseSel[i])?getI(fuseSel[i]).name:'選第 '+(i+1)+' 隻'}</div>`).join('<span class="plus">+</span>')}</div>
- <div class="stinfo">${info}</div><p id="fmsg" class="hint" style="color:#e0573c"></p>
- <button class="go" id="doF" ${a&&b&&stones>0?'':'disabled'}>融合（用 1 顆融合石）</button> <button id="clrF">重選</button>
- ${lastFuse?`<div class="fres${lastFuse.mut?' mut':''}"><b>${lastFuse.mut?'突變了！長出別的種族的部位！':awk(lastFuse.x).some(s=>s.r==='傳說')?'覺醒傳說部位了！':'融合完成！'}</b>${card(lastFuse.x,'in')}</div>`:''}
+ const [m,d]=fuseSel.map(getI);let info,pickH='',prev=null;
+ if(!m)info='<b>傳承</b>：先選<b>主角</b>（會留下來），再選<b>素材</b>（會消失）。從素材的招式挑 1 招，放到主角身上。<br>主角的等級、進化都保留，數值 +5%，每隻最多傳承 '+MAXGEN+' 次。';
+ else if(!d)info=`主角：<b>${m.name}</b>（已傳承 ${m.gen||0}/${MAXGEN} 次）。<br>再選一隻<b>素材</b>，任何種族、屬性都可以。`;
+ else{const cp=DEF[m.kind].core.pos;
+  info=`<b>${m.name}</b> ← 從 <b>${d.name}</b> 挑 1 招（素材會消失）`;
+  pickH='<div class="ipk"><div class="skh">① 要哪一招？</div>'+d.awake.map(p=>{const s0=d.parts[p],ok=inhOK(m,d,p);return`<button data-pk="${p}" class="${fPick===p?'on':''}" ${ok?'':'disabled'}>${skRow(posName(d.kind,p),s0,stats(m).atk,stats(m).spd)}${ok?'':'<small>主角這個位置是本命，不能換</small>'}</button>`}).join('')+'</div>';
+  if(fPick){const was=m.awake.includes(fPick);if(was)fDrop=fPick;
+   pickH+='<div class="ipk"><div class="skh">② '+(was?'會換掉主角同位置的這招':'要拿掉主角哪一招？')+'</div>'+(was?`<button class="on" disabled>${skRow(posName(m.kind,fPick),m.parts[fPick],stats(m).atk,stats(m).spd)}</button>`:
+    m.awake.map(p=>`<button data-dr="${p}" class="${fDrop===p?'on':''}">${skRow(posName(m.kind,p),m.parts[p],stats(m).atk,stats(m).spd)}</button>`).join(''))+'</div>';
+   if(fDrop){prev=JSON.parse(JSON.stringify(m));inhApply(prev,d,fPick,fDrop,false)}}}
+ $('fuseV').innerHTML=`<div class="fhead"><b>融合石：${stones}</b><span class="hint">打過關卡可以拿融合石，每次傳承用 1 顆</span></div>
+ <div class="fslots"><div class="fs">${m?'主角：'+m.name:'選主角（留下）'}</div><span class="plus">←</span><div class="fs">${d?'素材：'+d.name:'選素材（消失）'}</div></div>
+ <div class="stinfo">${info}</div>${pickH}
+ ${prev?`<div class="fres"><b>傳承後長這樣</b>（另外有 10% 機率這招升一級稀有度${d.el!==m.el&&!m.acc?`、30% 機率得到${EL[d.el].n}副屬性`:''}）${card(prev,'in')}</div>`:''}
+ <p id="fmsg" class="hint" style="color:#e0573c"></p>
+ <button class="go" id="doF" ${prev&&stones>0?'':'disabled'}>傳承（用 1 顆融合石）</button> <button id="clrF">重選</button>
+ ${lastFuse?`<div class="fres${lastFuse.lucky?' mut':''}"><b>${lastFuse.lucky?'幸運！傳過來的招升級成「'+lastFuse.part.n+'」（'+lastFuse.part.r+'）！':'傳承完成！'}${lastFuse.gotAcc?'還得到了副屬性！':''}</b>${card(lastFuse.x,'in')}</div>`:''}
  <h3 class="bt">背包（${box.length} 隻）</h3>
- <div class="fbar"><button id="fHideB" class="${fHide?'on':''}">${fHide?'✓ ':''}隱藏不能融合的</button><button id="fSortB" class="${fSort?'on':''}">${fSort?'✓ ':''}稀有度高到低</button><button id="dModeB">🗑 分解模式</button></div>
+ <div class="fbar"><button id="fHideB" class="${fHide?'on':''}">${fHide?'✓ ':''}隱藏傳承滿的</button><button id="fSortB" class="${fSort?'on':''}">${fSort?'✓ ':''}稀有度高到低</button><button id="dModeB">🗑 分解模式</button></div>
  ${bBars(fKind,fEl,fList().length)}
  <div class="roster">${fList().map(x=>card(x,fuseSel.includes(x.uid)?'in':'',`data-u="${x.uid}"`)).join('')}</div>`;
  $('fuseV').querySelectorAll('.roster .rc').forEach(el=>el.onclick=()=>{const u=+el.dataset.u,x=getI(u);lastFuse=null;
-  if(fuseSel.includes(u))fuseSel=fuseSel.filter(v=>v!==u);
-  else if(x.gen>=MAXGEN){fuseUI();fmsg(x.name+' 是第 3 代完成品，不能再融合');return}
-  else if(fuseSel.length<2)fuseSel.push(u);
+  if(fuseSel.includes(u)){fuseSel=fuseSel.slice(0,fuseSel.indexOf(u));fPick=fDrop=''}
+  else if(!fuseSel.length&&(x.gen||0)>=MAXGEN){fuseUI();fmsg(x.name+' 已經傳承 '+MAXGEN+' 次了，只能當素材');return}
+  else if(fuseSel.length<2){fuseSel.push(u);fPick=fDrop=''}
   fuseUI()});
- $('clrF').onclick=()=>{fuseSel=[];lastFuse=null;fuseUI()};bBind($('fuseV'),k=>{fKind=k;fuseUI()},e=>{fEl=e;fuseUI()});
- $('fHideB').onclick=()=>{fHide=!fHide;fuseUI()};$('dModeB').onclick=()=>{dMode=true;fuseSel=[];lastFuse=null;fuseUI()};$('fSortB').onclick=()=>{fSort=!fSort;fuseUI()};
- $('doF').onclick=()=>{if(!(a&&b)||stones<1)return;if(box.length<=3){fmsg('背包至少要留 3 隻');return}stones--;lastFuse=fuse(a,b);fuseSel=[];save();fuseUI()};
+ $('fuseV').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{fPick=b.dataset.pk;fDrop='';fuseUI()});
+ $('fuseV').querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{fDrop=b.dataset.dr;fuseUI()});
+ $('clrF').onclick=()=>{fuseSel=[];fPick=fDrop='';lastFuse=null;fuseUI()};bBind($('fuseV'),k=>{fKind=k;fuseUI()},e=>{fEl=e;fuseUI()});
+ $('fHideB').onclick=()=>{fHide=!fHide;fuseUI()};$('dModeB').onclick=()=>{dMode=true;fuseSel=[];fPick=fDrop='';lastFuse=null;fuseUI()};$('fSortB').onclick=()=>{fSort=!fSort;fuseUI()};
+ $('doF').onclick=()=>{if(!(m&&d&&fPick&&fDrop)||stones<1)return;if(box.length<=3){fmsg('背包至少要留 3 隻');return}stones--;lastFuse=inherit(m,d,fPick,fDrop);fuseSel=[];fPick=fDrop='';save();fuseUI()};
 }
 function bBars(K,E,n){const ks=[...new Set(box.map(x=>x.kind))],es=ELS.filter(e=>box.some(x=>x.el===e));
  return`<div class="bflt"><b>種族</b><button data-bk="" class="${K?'':'on'}">全部</button>${ks.map(k=>`<button data-bk="${k}" class="${K===k?'on':''}">${DEF[k].name}</button>`).join('')}</div>
