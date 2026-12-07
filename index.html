@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>元素馴獸師 試玩</title>
+<title>元素馴獸師</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 可愛、明亮、像手遊戰鬥畫面
@@ -213,7 +213,7 @@ details.daily{margin:0 0 8px;box-shadow:0 0 0 2px #ffc93c}details.daily>summary{
 <body>
 <div id="tut" class="tut" hidden></div>
 <div class="wrap">
-<h1>元素馴獸師（試玩）</h1>
+<h1>元素馴獸師</h1>
 <div class="sndb"><button id="sfxB">🔊 音效</button><button id="bgmB">🎵 音樂</button></div>
 <p class="sub">每隻怪有 6 個部位：1 個<b>固定</b>部位（固定招，自動放），另外隨機 3 個部位「覺醒」變成招式。打關卡拿融合石和新怪物，到「背包・融合」把不要的怪的招式<b>傳承</b>給主力。</p>
 <details class="howto"><summary>📘 怎麼玩</summary>
@@ -277,7 +277,7 @@ details.daily{margin:0 0 8px;box-shadow:0 0 0 2px #ffc93c}details.daily>summary{
 <div class="field" id="field"><canvas id="cv"></canvas><div id="ban" class="ban"></div><div id="ov" class="ov show"></div></div><div id="stickLo"></div></div>
 <div id="team" class="team"></div>
 </div>
-<p class="note">角色、數值都是試玩用的暫定內容，不是正式設計。</p>
+
 </div>
 <script>
 {
@@ -591,7 +591,7 @@ function save(){try{localStorage.setItem('ets-save3',JSON.stringify({box,stones,
 function load(){
  try{const s=JSON.parse(localStorage.getItem('ets-save3')||'null');if(s&&s.box&&s.box.length>=3&&s.box[0].parts){({box,stones,mpity,uidN,form}=s);gp=s.gp||0;shard=s.shard||0;gem=s.gem??300;ld=s.ld||0;if(!ld){box.push(mkInst('bird'),mkInst('cat'));ld=1;save()}return}}catch(e){}
  box=['turtle','fox','fish'].map(k=>mkInst(k));
- stones=5;gem=300;ld=1;form=[box[2].uid,box[1].uid,box[0].uid];save();
+ stones=3;gem=300;ld=1;form=[box[2].uid,box[1].uid,box[0].uid];save();
 }
 const mutChance=()=>Math.min(100,10+mpity*5);
 // 生出孩子的部位（不改背包，融合畫面估機率也用這個）
@@ -1379,6 +1379,7 @@ function tdRender(){
 function tdHud(){const el=$('tdInfo'),r=TD.room;if(!r)return;
  const us=tdOrder(r),rd=us.filter(u=>r.rd&&r.rd[u]>=TD.n).length;
  if(el)el.textContent=TD.ph==='prep'?`第 ${TD.n+1} 波・佈陣中：剩 ${Math.max(0,Math.ceil(TD.prepT))} 秒・已準備 ${rd}/${us.length}`+(TD.prepT<0?'（等房主開始…）':''):TD.ph==='fight'?`第 ${TD.n+1} 波・戰鬥中・敵人 ${TD.S?TD.S.en.length+TD.S.q.length:0} 隻`:'';
+ const rb=$('tdReadyB');if(rb&&!rb.disabled&&TD.ph==='prep')rb.textContent='準備好了（剩 '+Math.max(0,Math.ceil(TD.prepT))+' 秒）';
  const bh=$('tdBaseN');if(bh)bh.textContent=(TD.S?TD.S.base:TD.base)+' / '+TDBASE+(TD.S&&TD.S.bsh?' 🛡'+TD.S.bsh:'');
  const sk=$('tdSk');if(sk)sk.innerHTML=tdSkHTML();const st=$('tdSt');if(st){st.innerHTML=tdStHTML();const d=st.querySelector('details');if(d)d.ontoggle=()=>{TD.stOpen=d.open}}}
 const TDSKD={big:'打血最多的',focus:'打血最多的・必暴擊',exec:'打殘血的・半血以下 ×2',aoe:'範圍內全體',blaze:'全體・無視防禦',steam:'全體＋暈 1 秒',root:'全體＋定身・打斷王蓄力',freeze:'全體＋冰凍・打斷王蓄力',slowAll:'全體＋減速',defDown:'敵人受傷 +30%',stunOne:'打最前面＋暈',slowOne:'打最前面＋減速',bash:'打最前面＋自己護盾',selfShield:'自己護盾（擋王重擊）',teamShield:'全隊護盾（擋王重擊）',inv:'全隊無敵（擋王重擊）',haste:'全隊加速',healAll:'基地 +1 血，滿血就給護盾（每波一次）',spring:'基地 +1 血，滿血就給護盾（每波一次）'};
@@ -1635,7 +1636,7 @@ function gachaUI(){
 }
 function pvUI(){
  const V=$('pvBody');$('pvStage').hidden=!PV;
- if(!PV){V.innerHTML=`<div class="stinfo"><b>PvP 回合制（試玩原型）</b><br>
+ if(!PV){V.innerHTML=`<div class="stinfo"><b>PvP 回合制</b><br>
   用「戰鬥」頁排好的 3 隻和站位出戰，對手是電腦隨機隊伍，等級、代數跟你的隊伍平均。<br>
   ・每回合每隻從 <b>4 招</b>選 1 招：普攻、固定招、帶上場的 2 招。全部選好按「出招」。<br>
   ・<b>速度快的先動</b>（變慢：速度減半、打人傷害 ×0.75）。單體招打對方<b>前排</b>，前排倒了換中排。<br>
