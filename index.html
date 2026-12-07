@@ -201,6 +201,9 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
 body.tutOn{padding-bottom:170px}
 .tutH{outline:4px solid #ff8a3c!important;outline-offset:2px;animation:tutP 1s ease-in-out infinite}@keyframes tutP{50%{outline-color:#ffd23c;outline-offset:5px}}
 details.howto{margin:10px 0 12px}
+details.daily{margin:0 0 8px;box-shadow:0 0 0 2px #ffc93c}details.daily>summary{font-size:16px}.dnew{background:#e0447a;color:#fff;border-radius:8px;padding:1px 7px;font-size:12px;margin-left:6px}
+.dq{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.dq:last-of-type{border:0}
+.dq .dpr{font-weight:900;color:var(--mute)}.dq button{min-height:34px;padding:0 10px;font-size:13px}.dq small{color:var(--mute)}.dq.got{opacity:.55}.dq.dall{grid-template-columns:1fr}.dq.dall button{width:100%}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 @media(max-width:600px){.hn{font-size:13px}.btn{font-size:13px}.hp{padding:6px}.team{gap:6px}}
 </style>
@@ -218,6 +221,7 @@ details.howto{margin:10px 0 12px}
 <li><b>拿獎勵</b>：過關拿 💎鑽石、融合石、新怪物和經驗。</li>
 <li><b>變強</b>：升級、進化，或用「傳承」把別隻怪的好招給主力。</li>
 <li><b>挑戰</b>：無盡試煉、PvP、和朋友一起玩塔防，衝排行榜。</li>
+<li><b>每日任務</b>：「戰鬥」頁最上面，每天 3 個，完成領 💎；3 個都領完再送融合石。</li>
 </ol></details>
 <details><summary>⚔ 戰鬥</summary><ul>
 <li>敵人一定先打<b>前排</b>，前排倒了才打中排，再來後排。</li>
@@ -672,7 +676,7 @@ function fuseUI(){
  $('fuseV').querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{fDrop=b.dataset.dr;fuseUI()});
  $('clrF').onclick=()=>{fuseSel=[];fPick=fDrop='';lastFuse=null;fuseUI()};bBind($('fuseV'),k=>{fKind=k;fuseUI()},e=>{fEl=e;fuseUI()});
  $('fHideB').onclick=()=>{fHide=!fHide;fuseUI()};$('dModeB').onclick=()=>{dMode=true;fuseSel=[];fPick=fDrop='';lastFuse=null;fuseUI()};$('fSortB').onclick=()=>{fSort=!fSort;fuseUI()};
- $('doF').onclick=()=>{if(!(m&&d&&fPick&&fDrop)||stones<1)return;if(box.length<=3){fmsg('背包至少要留 3 隻');return}stones--;lastFuse=inherit(m,d,fPick,fDrop);fuseSel=[];fPick=fDrop='';save();fuseUI()};
+ $('doF').onclick=()=>{if(!(m&&d&&fPick&&fDrop)||stones<1)return;if(box.length<=3){fmsg('背包至少要留 3 隻');return}stones--;lastFuse=inherit(m,d,fPick,fDrop);dHit('inh');fuseSel=[];fPick=fDrop='';save();fuseUI()};
 }
 function bBars(K,E,n){const ks=[...new Set(box.map(x=>x.kind))],es=ELS.filter(e=>box.some(x=>x.el===e));
  return`<div class="bflt"><b>種族</b><button data-bk="" class="${K?'':'on'}">全部</button>${ks.map(k=>`<button data-bk="${k}" class="${K===k?'on':''}">${DEF[k].name}</button>`).join('')}</div>
@@ -680,12 +684,37 @@ function bBars(K,E,n){const ks=[...new Set(box.map(x=>x.kind))],es=ELS.filter(e=
 function bBind(root,setK,setE){root.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>setK(b.dataset.bk));root.querySelectorAll('[data-be]').forEach(b=>b.onclick=()=>setE(b.dataset.be))}
 function bFilter(){const L=box.filter(x=>(!bKind||x.kind===bKind)&&(!bEl||x.el===bEl));
  return bBars(bKind,bEl,L.length)+`<div class="roster">${L.map(x=>card(x,form.includes(x.uid)?'in':'',`data-u="${x.uid}"`)).join('')||'<p class="hint">沒有符合的角色。</p>'}</div>`}
+// ---------- 每日任務：每天 3 個（照日期固定），完成後在戰鬥頁領獎；存在 ets-daily ----------
+const DQ={win:{t:'過 1 次關卡',n:1},play:{t:'打 3 場關卡（輸贏都算）',n:3},star:{t:'3 隻都活著過關（3 星）',n:1},
+ sk:{t:'戰鬥中手動放 10 次特殊技',n:10},inf:{t:'無盡試煉撐過 5 波',n:5},inh:{t:'傳承 1 次',n:1},pvp:{t:'打 1 場 PvP（輸贏都算）',n:1},td:{t:'塔防打完 1 波（自己開房也可以）',n:1}};
+const DGEM=50;let DY=null,dOpen=true;
+const dToday=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dSave=()=>{try{localStorage.setItem('ets-daily',JSON.stringify(DY))}catch(e){}};
+function dLoad(){const k=dToday();if(DY&&DY.d===k)return DY;try{DY=JSON.parse(localStorage.getItem('ets-daily')||'null')}catch(e){DY=null}
+ if(!DY||DY.d!==k){let h=7;for(const c of k)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;
+  const A=['win','play','star'],B=unlocked(STAGES.findIndex(x=>x.endless))?['sk','inf']:['sk'],C=['inh','pvp','td'];
+  DY={d:k,q:[A[h%3],B[(h>>>4)%B.length],C[(h>>>8)%3]],c:[0,0,0],got:[0,0,0],all:0};dSave()}
+ return DY}
+function dHit(ev,v){const D=dLoad();let ch=false;D.q.forEach((id,i)=>{if(id!==ev)return;const q=DQ[id],was=D.c[i]>=q.n;
+  const nv=id==='inf'?Math.max(D.c[i],v||0):D.c[i]+1;if(nv===D.c[i])return;D.c[i]=nv;ch=true;if(!was&&nv>=q.n)banner('✅ 每日任務完成：'+q.t+'（到「戰鬥」頁領獎）')});
+ if(ch)dSave()}
+function dHTML(){const D=dLoad(),done=i=>D.c[i]>=DQ[D.q[i]].n,n=D.q.filter((_,i)=>done(i)).length,allGot=D.got.every(Boolean);
+ const can=D.q.some((_,i)=>done(i)&&!D.got[i])||(allGot&&!D.all);
+ return `<details class="daily"${dOpen||can?' open':''}><summary>📅 每日任務 ${n}/3${can?'<span class="dnew">可領獎！</span>':''}</summary>
+ ${D.q.map((id,i)=>{const q=DQ[id];return`<div class="dq${D.got[i]?' got':''}"><span>${q.t}</span><span class="dpr">${Math.min(D.c[i],q.n)}/${q.n}</span>${D.got[i]?'<b>✓ 已領</b>':done(i)?`<button class="go" data-dq="${i}">領 💎${DGEM}</button>`:`<small>💎${DGEM}</small>`}</div>`}).join('')}
+ <div class="dq dall">${D.all?'<b>✓ 今天的任務全部完成了，明天再來！</b>':allGot?'<button class="go" data-dq="all">🎁 領全部完成獎勵：融合石 ×2＋💎50</button>':'<small>3 個都領完再送：融合石 ×2＋💎50</small>'}</div>
+ <p class="hint">每天 0 點換新任務（照這台裝置的時間）。</p></details>`}
+function dBind(root){const dt=root.querySelector('details.daily');if(dt)dt.addEventListener('toggle',()=>{dOpen=dt.open});
+ root.querySelectorAll('[data-dq]').forEach(b=>b.onclick=()=>{const D=dLoad(),k=b.dataset.dq;
+  if(k==='all'){if(D.all||!D.got.every(Boolean))return;D.all=1;stones+=2;gem+=50;banner('🎁 融合石 +2、💎 +50！')}
+  else{const i=+k;if(D.got[i]||D.c[i]<DQ[D.q[i]].n)return;D.got[i]=1;gem+=DGEM;banner('💎 +'+DGEM+'！')}
+  dSave();save();setup()})}
 function setup(){
  state='setup';
  ov.innerHTML=`<div><h2>選隊伍、排站位</h2><p>在下面選 3 隻角色。敵人會先打<b>前排</b>。</p></div>`;
  ov.className='ov show';
  team.className='team setup';
- team.innerHTML=`<div class="stg">${STAGES.map((s,i)=>s.endless?`<button data-g="${i}" class="inf ${i===stage?'sel':''}" ${unlocked(i)?'':'disabled'}>∞<small>${unlocked(i)?(lbBest()?lbBest()+' 波':'無盡'):'過第4關'}</small></button>`:`<button data-g="${i}" class="${i===stage?'sel':''}" ${unlocked(i)?'':'disabled'}>${i+1}<small>${unlocked(i)?('★'.repeat(prog[i]||0)||'—'):'鎖'}</small></button>`).join('')}</div>
+ team.innerHTML=`${dHTML()}<div class="stg">${STAGES.map((s,i)=>s.endless?`<button data-g="${i}" class="inf ${i===stage?'sel':''}" ${unlocked(i)?'':'disabled'}>∞<small>${unlocked(i)?(lbBest()?lbBest()+' 波':'無盡'):'過第4關'}</small></button>`:`<button data-g="${i}" class="${i===stage?'sel':''}" ${unlocked(i)?'':'disabled'}>${i+1}<small>${unlocked(i)?('★'.repeat(prog[i]||0)||'—'):'鎖'}</small></button>`).join('')}</div>
  <div class="stinfo">${STAGES[stage].endless?`<b>∞ 無盡試煉</b>（排行榜）<br>${STAGES[stage].tip}<div class="nick"><label>暱稱（上網路排行榜用，最多 12 字）：<input id="nickI" maxlength="12" placeholder="例如：馴獸師小明"></label></div><div class="netLb"></div><div class="nett"><b>📱 這台裝置的紀錄</b></div>${lbTable()}`:`<b>第 ${stage+1} 關：${STAGES[stage].n}</b>（${STAGES[stage].waves.length} 波）<br>${STAGES[stage].tip}`}</div>
  <p class="hint">上方固定區：左邊點位置（後排／中排／前排），再點下面背包的角色放進去；右邊黃色的是帶進關卡的 2 招，點沒帶的那招就會換上去。</p>
  ${evoMsg?`<div class="stinfo" style="border-color:#e0447a">${evoMsg}</div>`:''}
@@ -697,7 +726,7 @@ function setup(){
  team.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{const x=getI(+b.dataset.ev),old=x.name,p=evolve(x);if(p===null)return;
   evoMsg=`<b>${old} 進化成 ${x.name}！</b>數值 +15%${p?`，新覺醒：${posName(x.kind,p)}「${x.parts[p].n}」`:''}`;save();setup()});
  $('lvB').onclick=()=>{form.forEach(u=>{const x=getI(u);let n=0;for(let l=lvOf(x);l<Math.min(MAXLV,lvOf(x)+5);l++)n+=needExp(l);gainExp(x,n-(x.exp||0))});save();setup()};
- team.querySelectorAll('.stg button').forEach(b=>b.onclick=()=>{stage=+b.dataset.g;setup()});
+ team.querySelectorAll('.stg button').forEach(b=>b.onclick=()=>{stage=+b.dataset.g;setup()});dBind(team);
  bBind(team,k=>{bKind=k;setup()},e=>{bEl=e;setup()});
  $('ulB').onclick=()=>{unlockAll=true;setup()};
  document.querySelector('.bstick').classList.add('setup');$('stickLo').innerHTML=`<div class="lo">${form.map((u,i)=>{const x=getI(u);return`<div class="lorow" style="--n:${x.awake.length}"><button class="ls ${sel===i?'sel':''}" data-s="${i}"><small>${POS[i]}</small>${x.name}</button>${x.awake.map(p=>`<button class="lb ${x.eq.includes(p)?'on':''}" data-u="${u}" data-p="${p}">${skRow('',x.parts[p],stats(x).atk,stats(x).spd)}</button>`).join('')}</div>`}).join('')}</div>`;
@@ -801,7 +830,7 @@ function aiWants(s){
 }
 function press(h,s){
  if(state!=='play'||h.dead||s.t>0)return;
- if(cast(h,s)){s.t=s.cd;tutPress=true}
+ if(cast(h,s)){s.t=s.cd;tutPress=true;dHit('sk')}
 }
 
 function startWave(i){
@@ -861,7 +890,7 @@ function step(dt){
 }
 
 function endInf(){ // 無盡試煉結束：撐過的波數上排行榜
- state='end';const wv=Math.max(0,w),id=Date.now(),dt=new Date(),old=lbBest();
+ state='end';const wv=Math.max(0,w),id=Date.now(),dt=new Date(),old=lbBest();dHit('play');dHit('inf',wv);
  lb.push({id,wv,team:heroes.map(h=>h.name).join('、'),d:`${dt.getMonth()+1}/${dt.getDate()}`});lb.sort((a,b)=>b.wv-a.wv||a.id-b.id);lb=lb.slice(0,10);
  try{localStorage.setItem('ets-lb',JSON.stringify(lb))}catch(e){}
  const rk=lb.findIndex(r=>r.id===id)+1,st=Math.floor(wv/3),ex=10+wv*6,gw=wv*5;stones+=st;gem+=gw;
@@ -874,7 +903,7 @@ function endInf(){ // 無盡試煉結束：撐過的波數上排行榜
 }
 function end(win){
  if(STG.endless)return endInf();
- tutWin=win;state='end';const n=win?alive().length:0;
+ tutWin=win;state='end';const n=win?alive().length:0;dHit('play');if(win){dHit('win');if(n===3)dHit('star')}
  const first=win&&!(prog[stage]>0),gw=win?20+stage*10+(first?100:0):0;gem+=gw;
  if(win&&n>(prog[stage]||0)){prog[stage]=n;try{localStorage.setItem('ets-prog',JSON.stringify(prog))}catch(e){}}
  const nx=win&&stage<STAGES.length-1&&!STAGES[stage+1].endless;let rw='';
@@ -1174,7 +1203,7 @@ function tdRec(S){TD.vp[S.n]=S.E.P;TD.inc[S.n]=S.gold;const T=TD.tot;
 const tdClone=x=>JSON.parse(JSON.stringify(x));
 function tdPrep(){TD.ph='prep';TD.S=null;TDFX=[];TD.sel=-1;TD.bt='';TD.bp=-1;const r=TD.room;TD.me=tdClone(tdEcon(r,TD.n,{...(r.pos||{})},TD.vp[TD.n-1],TD.inc).P[fbUid]||tdPl(null));if(!TD.me.p)TD.me.p=[-1,-1,-1];TD.prepT=TD.n===0?30:TDPREP;banner(`第 ${TD.n+1} 波：佈陣時間`+(TD.n%5===4?'（王要來了！）':''),TD.n%5===4);tdUI()}
 function tdFight(){const r=TD.room;TD.S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);TD.ph='fight';TD.acc=0;TDFX=[];banner(`第 ${TD.n+1} 波開始！`);tdUI()}
-function tdWaveEnd(){const S=TD.S;if(S.end==='lose'){tdRec(S);TD.base=0;return tdOver(TD.n)}
+function tdWaveEnd(){const S=TD.S;dHit('td');if(S.end==='lose'){tdRec(S);TD.base=0;return tdOver(TD.n)}
  tdRec(S);TD.base=S.base;TD.n++;
  if(TD.room.g&&TD.room.g[TD.n])tdFight();else tdPrep()}
 async function tdOver(wv){
@@ -1457,7 +1486,7 @@ function pRound(){
 function pvEnd(win){
  PV.over=win?'win':'lose';PV.dtOpen=true;const ex=win?60:20;let lv='';
  PV.me.forEach(f=>{const g=gainExp(f.x,ex);lv+=`${f.x.name} Lv ${f.x.lv}${g?`<b style="color:#e0a800">（升${g}級）</b>`:''}${canEvo(f.x)?'<b style="color:#e0447a"> 可進化</b>':''}　`});
- if(win){stones+=2;gem+=30;pvRec.w++}else{gem+=10;pvRec.l++}
+ if(win){stones+=2;gem+=30;pvRec.w++}else{gem+=10;pvRec.l++}dHit('pvp');
  try{localStorage.setItem('ets-pvp',JSON.stringify(pvRec))}catch(e){}save();
  PV.res=`<b>${win?'勝利！💎 +30、融合石 +2':'輸了…💎 +10'}</b>　經驗 +${ex}：${lv}`;
 }
