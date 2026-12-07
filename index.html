@@ -35,7 +35,7 @@ h1{font-size:clamp(22px,4vw,32px);line-height:1.1;margin:4px 0 2px;font-weight:9
 .sv2{display:none;grid-column:2/4;font-size:11px;color:var(--mute)}
 body.simple .sk .sv,body.simple .rc .sk.nm,body.simple .rc .un,body.simple .dt{display:none}body.simple .sk .sv2{display:block}
 
-.legend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--mute);margin:4px 2px 8px}.legend[hidden]{display:none}.bflt{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0}.bflt b{font-size:13px;min-width:2.5em}.bflt button{min-height:0;padding:4px 10px;font-size:13px}.bflt button.on{background:#ffc93c;border-color:#e0a800}.bflt small{color:var(--mute);margin-left:4px}.bflt .chip{width:20px;height:20px;font-size:12px}.legend button{margin-left:auto;min-height:0;padding:4px 10px;font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--mute);margin:4px 2px 8px}.legend[hidden]{display:none}.bflt{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0}.bflt b{font-size:13px;min-width:2.5em}.bflt button{min-height:0;padding:4px 10px;font-size:13px}.bflt button.on{background:#ffc93c;border-color:#e0a800;color:#14231f}.bflt small{color:var(--mute);margin-left:4px}.bflt .chip{width:20px;height:20px;font-size:12px}.legend button{margin-left:auto;min-height:0;padding:4px 10px;font-size:12px}
 .skh{font-size:12px;font-weight:900;color:#4a5a63;margin-top:8px;padding-bottom:2px}.skh .dt{font-weight:500;color:var(--mute);font-size:11px}
 .lorow .lb .sk{border:0;padding:0}.lorow .lb .sk i{display:none}.lorow .lb .sk{grid-template-columns:1fr auto}.lorow .lb .sk .sv{grid-column:1/3}
 .lvl{display:flex;align-items:center;gap:5px;font-size:11px;margin:3px 0}.lvl small{color:var(--mute);white-space:nowrap}
@@ -47,7 +47,7 @@ body.simple .sk .sv,body.simple .rc .sk.nm,body.simple .rc .un,body.simple .dt{d
 .pvc .hn{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pvc .pos{font-size:10px;color:var(--mute)}
 .sts{min-height:16px;display:flex;gap:3px;flex-wrap:wrap}.sts span{font-size:10px;font-weight:700;padding:0 4px;border-radius:4px;background:#5a6e67;color:#fff}
 .pmv{display:block;width:100%;text-align:left;padding:4px 5px;margin-top:4px;min-height:0;font-size:12px;line-height:1.3}
-.pmv.on{background:#ffd23c;box-shadow:0 0 0 2px #e0a800}.pmv:disabled{opacity:.45}.pmv .sn{font-weight:700}.pmv .sc{float:right;font-size:10px;color:var(--mute)}
+.pmv.on{background:#ffd23c;box-shadow:0 0 0 2px #e0a800;color:#14231f;--ink:#14231f;--mute:#4d5f66}.pmv:disabled{opacity:.45}.pmv .sn{font-weight:700}.pmv .sc{float:right;font-size:10px;color:var(--mute)}
 .pmv .sv{font-size:10px;color:var(--mute)}.pmv .sv b{color:var(--ink)}.pmv.op{pointer-events:none;background:transparent;box-shadow:0 0 0 1px var(--line)}
 .pvlab{font-size:12px;font-weight:700;color:var(--mute);margin-top:6px}
 .plog{font-size:12px;line-height:1.5;background:var(--card);border-radius:10px;padding:6px 8px;box-shadow:0 0 0 1px var(--line);max-height:150px;overflow:auto;margin:6px 0}
@@ -132,12 +132,12 @@ button.on{background:var(--gold);color:#2a1d00;box-shadow:none}
 .rc{text-align:left;display:block;padding:8px;line-height:1.35;height:auto}
 .rc.in{box-shadow:0 0 0 2px var(--gold);background:light-dark(#fff8e0,#2b2814)}
 .rc .sk2{font-size:12px;margin-top:3px}
-.ipk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:stretch}.ipk .skh{flex-basis:100%;font-size:13px;color:var(--ink)}.ipk button{flex:1 1 180px;text-align:left;display:block;padding:6px 8px;height:auto}.ipk button.on{outline:3px solid #ffc93c;background:#fff6d8}.ipk button small{color:#e0573c}
+.ipk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:stretch}.ipk .skh{flex-basis:100%;font-size:13px;color:var(--ink)}.ipk button{flex:1 1 180px;text-align:left;display:block;padding:6px 8px;height:auto}.ipk button.on{outline:3px solid #ffc93c;background:#fff6d8;color:#14231f;--ink:#14231f;--mute:#4d5f66}.ipk button small{color:#e0573c}
 .fres .rc{max-width:340px}
 .pgw{background:var(--card);border-radius:12px;padding:8px 10px;margin:8px 0;box-shadow:0 0 0 1px var(--line)}.pgt{font-size:13px;margin-bottom:6px}
 .pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pc{border-radius:10px;padding:5px 4px;text-align:center;font-size:12px;line-height:1.3;box-shadow:0 0 0 1px var(--line);background:#fff}
 .pc small{display:block;color:var(--mute);font-weight:700}.pc b{display:block}.pc i{display:block;font-style:normal;font-size:11px;color:var(--mute)}
-.pc.core{background:#e6edf2;color:#5b6b75}.pc.aw{background:#fff6d8}.pc.un{background:transparent;box-shadow:none;border:2px dashed #b9c2c7;color:#8a949a}
+.pc.core,.pc.aw,.pc.tgt,.pc.drop{color:#14231f;--ink:#14231f;--mute:#4d5f66}.pc.core{background:#e6edf2;color:#3f4f58}.pc.aw{background:#fff6d8}.pc.un{background:transparent;box-shadow:none;border:2px dashed light-dark(#b9c2c7,#6b7a80);color:light-dark(#6b767c,#c2ccd1)}
 .pc.tgt{background:#ffe7d1;box-shadow:0 0 0 3px #ff8a3c}.pc.tgt i{color:#d4610f;font-weight:900}.pc.drop{background:#ffe1ea;box-shadow:0 0 0 3px #e0447a}.pc.drop i{color:#c42d63;font-weight:900}
 .pgl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pgl .pc{padding:1px 8px;font-size:11px}.pgm{margin:8px 0 0;font-size:13px;line-height:1.5}
 .rc .weak{font-size:11px;color:#e0573c;margin-top:2px}
@@ -1028,7 +1028,7 @@ function render(){
 // ---------- 連線塔防（1～3 人、波次制、共同基地）----------
 // 確定性模擬：固定步長＋種子亂數，每台電腦自己算、結果一樣；網路只傳隊伍、佈陣、每波鎖定的站位（Firestore rooms/房號）
 /*TDSIM-START*/
-const TDV=3,TDT=1/30,TDR=190,TDBASE=20,TDPREP=20,TDCOL=['#4da3ff','#ff6fb5','#ffd23c'];
+const TDV=4,TDT=1/30,TDR=190,TDBASE=20,TDPREP=20,TDCOL=['#4da3ff','#ff6fb5','#ffd23c'];
 const TDG0=100,TDUPC=[60,90,130,180,240],TDGIFT=50; // 開局金幣、怪物升級費用（★1～★5）、一次轉帳金額
 const TDTW={drum:{n:'戰鼓塔',c:150,R:150,col:'#ff8a3c',ch:'鼓',d:'範圍內所有人的怪攻擊 +25%'},frost:{n:'冰霜塔',c:150,R:140,col:'#7fd7ff',ch:'冰',d:'範圍內的敵人走路慢一半'},scout:{n:'偵查塔',c:120,R:150,col:'#c59bff',ch:'偵',d:'範圍內所有人的怪攻擊範圍 +20%'}};
 const TDPATH=[[830,70],[640,70],[640,320],[420,320],[420,90],[200,90],[200,300],[70,300]];
@@ -1191,8 +1191,8 @@ function tdOnRoom(r){
  else if(TD.ph==='prep'&&r.g&&r.g[TD.n])return tdFight();
  tdUI()}
 function tdBegin(r){ // 開打；中途重新整理回來的話，已經打完的波數直接算完（不顯示）
- TD.n=0;TD.base=TDBASE;TD.S=null;TD.vp=[];TD.inc=[];TD.tot={};TDVIS=false;
- while(r.g&&r.g[TD.n]&&r.g[TD.n+1]){const S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);while(!S.end)tdStep(S);tdRec(S);if(S.end==='lose'){TD.base=0;break}TD.base=S.base;TD.n++}
+ TD.n=0;TD.base=TDBASE;TD.S=null;TD.endAt=0;TD.vp=[];TD.inc=[];TD.tot={};TDVIS=false;
+ while(r.g&&r.g[TD.n]&&r.g[TD.n+1]){const S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);while(!S.end)tdStep(S);tdRec(S);if(S.end==='lose'){TD.base=0;break}TD.base=S.base;TD.endAt=r.gt&&r.gt[TD.n]?r.gt[TD.n]+S.tt*1000:0;TD.n++}
  if(TD.base<=0)return tdOver(TD.n);
  if(r.st==='over'&&!(r.g&&r.g[TD.n]))return tdOver(r.res?r.res.wv:TD.n);
  if(r.g&&r.g[TD.n])tdFight();else tdPrep()}
@@ -1200,10 +1200,10 @@ function tdRec(S){TD.vp[S.n]=S.E.P;TD.inc[S.n]=S.gold;const T=TD.tot;
  S.ms.forEach(m=>{const o=T[m.u]||(T[m.u]={d:0,h:0,s:0,a:0});o.d+=m.dmg;o.h+=m.heal;o.s+=m.sup});for(const u in S.as){const o=T[u]||(T[u]={d:0,h:0,s:0,a:0});o.a+=S.as[u]}
  TD.last={ms:S.ms.map(m=>({u:m.u,oi:m.oi,name:m.name,dmg:m.dmg,heal:m.heal,sup:m.sup})),as:{...S.as},gold:S.gold}}
 const tdClone=x=>JSON.parse(JSON.stringify(x));
-function tdPrep(){TD.ph='prep';TD.S=null;TDFX=[];TD.sel=-1;TD.bt='';TD.bp=-1;const r=TD.room;TD.me=tdClone(tdEcon(r,TD.n,{...(r.pos||{})},TD.vp[TD.n-1],TD.inc).P[fbUid]||tdPl(null));if(!TD.me.p)TD.me.p=[-1,-1,-1];TD.prepT=TD.n===0?30:TDPREP;banner(`第 ${TD.n+1} 波：佈陣時間`+(TD.n%5===4?'（王要來了！）':''),TD.n%5===4);tdUI()}
-function tdFight(){const r=TD.room;TD.S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);TD.ph='fight';TD.acc=0;TDFX=[];banner(`第 ${TD.n+1} 波開始！`);tdUI()}
+function tdPrep(){TD.ph='prep';TD.S=null;TDFX=[];TD.sel=-1;TD.bt='';TD.bp=-1;const r=TD.room;TD.me=tdClone(tdEcon(r,TD.n,{...(r.pos||{})},TD.vp[TD.n-1],TD.inc).P[fbUid]||tdPl(null));if(!TD.me.p)TD.me.p=[-1,-1,-1];TD.prepT=TD.n===0?30:TDPREP-(TD.endAt?Math.max(0,(Date.now()-TD.endAt)/1000):0);banner(`第 ${TD.n+1} 波：佈陣時間`+(TD.n%5===4?'（王要來了！）':''),TD.n%5===4);tdUI()}
+function tdFight(){const r=TD.room;TD.S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);TD.ph='fight';TD.acc=0;TD.t0=(r.gt&&r.gt[TD.n])||0;TDFX=[];banner(`第 ${TD.n+1} 波開始！`);tdUI()}
 function tdWaveEnd(){const S=TD.S;dHit('td');if(S.end==='lose'){tdRec(S);TD.base=0;return tdOver(TD.n)}
- tdRec(S);TD.base=S.base;TD.n++;
+ tdRec(S);TD.base=S.base;TD.endAt=TD.t0?TD.t0+S.tt*1000:0;TD.n++;
  if(TD.room.g&&TD.room.g[TD.n])tdFight();else tdPrep()}
 async function tdOver(wv){
  TD.ph='over';TD.wv=wv;TD.S=null;const r=TD.room,key=TD.rid+'-'+r.seed;let aw='';
@@ -1234,7 +1234,7 @@ async function tdCommit(){ // 房主：鎖定這一波的站位
  try{const{db,fs}=await fbInit(),ref=fs.doc(db,'rooms',TD.rid);
   await fs.runTransaction(db,async tx=>{const x=(await tx.get(ref)).data();if(!x||x.host!==fbUid||x.st!=='play'||(x.g&&x.g[n]))return;
    const pos={};tdOrder(x).forEach(u=>{pos[u]=(x.pos&&x.pos[u])||{}});if(TD.me)pos[fbUid]=tdClone(TD.me);
-   tx.update(ref,{['g.'+n]:pos,['pos.'+fbUid]:pos[fbUid]})})}catch(e){TD.msg='開始下一波失敗，重試中…'+tdErr(e)}
+   tx.update(ref,{['g.'+n]:pos,['gt.'+n]:Date.now()+1500,['pos.'+fbUid]:pos[fbUid]})})}catch(e){TD.msg='開始下一波失敗，重試中…'+tdErr(e)}
  setTimeout(()=>{TD.busy=false},1500)}
 async function tdTakeover(){ // 房主斷線太久：其他人接手當房主
  TD.busy=true;const n=TD.n,old=TD.room.host;
@@ -1272,7 +1272,8 @@ function tdFrame(dt){
  if(TD.msgT&&performance.now()-TD.msgT>4000){TD.msg='';TD.msgT=0;tdUI()}
  if(TD.ph==='fight'&&TD.S){const r=TD.room;
   if(r&&r.g&&r.g[TD.n+1]){TDVIS=false;while(!TD.S.end)tdStep(TD.S)} // 落後別人一波以上：直接算完
-  else{TDVIS=tab==='td';TD.acc+=dt*TD.spd;let k=0;while(TD.acc>=TDT&&!TD.S.end&&k<200){tdStep(TD.S);TD.acc-=TDT;k++}TDVIS=false}
+  else if(TD.t0){const S=TD.S,tg=Math.floor((Date.now()-TD.t0)/1000/TDT);TDVIS=false;while(!S.end&&tg-Math.round(S.tt/TDT)>90)tdStep(S);TDVIS=tab==='td';let k=0;while(!S.end&&Math.round(S.tt/TDT)<tg&&k<200){tdStep(S);k++}TDVIS=false}
+  else{TDVIS=tab==='td';TD.acc+=dt;let k=0;while(TD.acc>=TDT&&!TD.S.end&&k<200){tdStep(TD.S);TD.acc-=TDT;k++}TDVIS=false}
   if(TD.S.end)tdWaveEnd()}
  else tdTick(dt);
  if(tab==='td'){t+=dt;TDFX.forEach(f=>{f.t+=dt});TDFX=TDFX.filter(f=>f.t<f.life);shake=Math.max(0,shake-dt);TD.hudT-=dt;if(TD.hudT<=0){TD.hudT=.2;tdHud()}}}
@@ -1359,7 +1360,7 @@ function tdUI(){
     '<p class="hint">'+(TD.bt?'<b>點地圖上發亮的空格先看範圍，再點一次同一格就蓋'+TDTW[TD.bt].n+'</b>（再按一次按鈕取消）':Object.keys(TDTW).map(t=>TDTW[t].n+'：'+TDTW[t].d).join('；')+'。蓋在隊友的怪旁邊就能幫到他。')+'</p>'+
     (oth.length?'<div class="tdbar">'+oth.map(u=>'<button data-gv="'+u+'" '+(g<TDGIFT?'disabled':'')+'>🎁 送 '+TDGIFT+' 金給 '+escH(r.pl[u].n)+'</button>').join('')+'</div>':'')+
     '<div class="tdbar"><button class="go" id="tdReadyB" '+(rdMe?'disabled':'')+'>'+(rdMe?'✅ 已準備':'準備好了')+'</button></div>'
-    :'<div class="tdbar"><button id="tdSpdB">觀看速度 '+TD.spd+'x</button></div>')+
+    :'')+
    '<h3>✨ 全隊技能</h3><div id="tdSk" class="tdsk"></div><h3>📊 傷害／治癒表</h3><div id="tdSt"></div>'+plist()+
    msg+'<div class="tdbar"><button id="tdLeaveB">離開（怪物會留在場上）</button></div>'}
  else if(ph==='over')h='<div class="stinfo"><div class="tdbig">撐過 '+TD.wv+' 波！</div><p>'+escH(TD.rw)+'</p></div><h3>📊 全場統計</h3><div id="tdSt"></div>'+plist()+msg+
@@ -1370,7 +1371,7 @@ function tdUI(){
  const ci=$('tdCode');if(ci){ci.value=TD.code||'';ci.oninput=()=>{TD.code=ci.value.trim()}}
  B('tdNewB',tdCreate);B('tdJoinB',()=>tdJoin($('tdCode').value));B('tdBackB',()=>{let l='';try{l=localStorage.getItem('ets-td')||''}catch(e){}tdJoin(l)});
  B('tdLeaveB',tdLeave);B('tdStartB',tdStart);B('tdReadyB',tdReady);B('tdAgainB',()=>{tdLeaveLocal('');tdCoopLoad()});
- B('tdSpdB',()=>{TD.spd=TD.spd%3+1;tdUI()});
+
  B('tdCopyB',()=>{const l=location.origin+location.pathname+'#td-'+TD.rid;navigator.clipboard.writeText(l).then(()=>tdMsg('已複製邀請連結，貼給朋友就能加入。'),()=>tdMsg('複製失敗，請手動選取上面的連結。'))});
  v.querySelectorAll('.tdme button[data-j]').forEach(b=>b.onclick=()=>{TD.sel=+b.dataset.j;TD.bt='';tdUI()});
  v.querySelectorAll('button[data-up]').forEach(b=>b.onclick=()=>{const j=+b.dataset.up;tdAct(me=>{me.u[j]=(me.u[j]||0)+1},'升級了！')});
