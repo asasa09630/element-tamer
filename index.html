@@ -991,7 +991,7 @@ function render(){
 // ---------- 連線塔防（1～3 人、波次制、共同基地）----------
 // 確定性模擬：固定步長＋種子亂數，每台電腦自己算、結果一樣；網路只傳隊伍、佈陣、每波鎖定的站位（Firestore rooms/房號）
 /*TDSIM-START*/
-const TDV=2,TDT=1/30,TDR=190,TDBASE=20,TDPREP=20,TDCOL=['#4da3ff','#ff6fb5','#ffd23c'];
+const TDV=3,TDT=1/30,TDR=190,TDBASE=20,TDPREP=20,TDCOL=['#4da3ff','#ff6fb5','#ffd23c'];
 const TDG0=100,TDUPC=[60,90,130,180,240],TDGIFT=50; // 開局金幣、怪物升級費用（★1～★5）、一次轉帳金額
 const TDTW={drum:{n:'戰鼓塔',c:150,R:150,col:'#ff8a3c',ch:'鼓',d:'範圍內所有人的怪攻擊 +25%'},frost:{n:'冰霜塔',c:150,R:140,col:'#7fd7ff',ch:'冰',d:'範圍內的敵人走路慢一半'},scout:{n:'偵查塔',c:120,R:150,col:'#c59bff',ch:'偵',d:'範圍內所有人的怪攻擊範圍 +20%'}};
 const TDPATH=[[830,70],[640,70],[640,320],[420,320],[420,90],[200,90],[200,300],[70,300]];
@@ -1049,7 +1049,7 @@ function tdNew(room,n,base,raw,prev,inc){
   return{u:o.u,oi:o.oi,j:o.j,sl:o.sl,x:xy[0],y:xy[1],id:p.kind,name:p.name,el:p.el,acc:p.acc,evo:p.evo,lv:p.lv,atk:p.atk*(1+.15*B.up),crit:p.crit,spd:sp,
    up:B.up,dr:B.dr,rg:B.rg,auto,sp:(p.sp||[]).map(s=>({...s,t:s.cd*.4})),stun:0,guard:0,haste:0,healed:0,hit:0,dmg:0,heal:0,sup:0}});
  const fr=E.tw.filter(w=>w.t==='frost').map(w=>TDSLOT[w.sl]);
- return{n,base,np,R,SC:.7*(1+.035*n),E,tw:E.tw,fr,ms,en:[],q:tdWave(n,R,np),spT:.5,tt:0,end:'',leak:0,gold:0,as:{}}}
+ return{n,base,np,R,SC:.7*(1+.035*n),E,tw:E.tw,fr,ms,en:[],q:tdWave(n,R,np),spT:.5,tt:0,end:'',leak:0,gold:0,as:{},bsh:0}}
 function tdSpawn(S,o,d0){
  const lv=S.n+1,hm=TDHP[S.np-1];
  if(o.boss){const hp=Math.round(4200*S.SC*(o.bhp||1)*hm*TDBOSS);S.en.push({el:o.el,boss:1,swEl:o.swEl,hp,max:hp,def:30,d:0,spd:30,r:o.bhp<1?36:46,stun:0,slow:0,vul:0,chg:11,warned:0,hit:0,ph:S.R()*6,x:TDPATH[0][0],y:TDPATH[0][1]});return}
@@ -1086,7 +1086,7 @@ function tdCast(S,m,s){
   case'teamShield':m.sup++;S.ms.forEach(x=>{x.guard=Math.max(x.guard,5)});ring('#7fd0ff',80);return true;
   case'inv':m.sup++;S.ms.forEach(x=>{x.guard=Math.max(x.guard,s.p+3)});ring('#ffd23c',90);return true;
   case'haste':m.sup++;S.ms.forEach(x=>{x.haste=Math.max(x.haste,s.p)});ring('#ffe15a',80);return true;
-  case'healAll':case'spring':if(!m.healed&&S.base<TDBASE){m.healed=1;S.base++;m.heal++;if(TDVIS)banner('基地 +1 血')}else{tdDmg(S,m,first,s.p*.5);bolt(first,C,4)}return true;
+  case'healAll':case'spring':if(!m.healed){m.healed=1;m.heal++;if(S.base<TDBASE){S.base++;if(TDVIS)banner('基地 +1 血')}else{S.bsh++;if(TDVIS)banner('基地滿血 → 護盾 +1')}}else{tdDmg(S,m,first,s.p*.5);bolt(first,C,4)}return true;
   default:tdDmg(S,m,first,s.k==='hit'?s.p:s.p*.6);bolt(first,C,s.core?5:3);return true; // 普攻、本命、補自己的招（塔防裡改成小傷害）
  }}
 function tdStep(S){
@@ -1103,7 +1103,7 @@ function tdStep(S){
   if(e.type==='heal'){e.ht-=dt;if(e.ht<=0){e.ht=4;for(const o of S.en){const dx=o.x-e.x,dy=o.y-e.y;if(o.hp>0&&dx*dx+dy*dy<14400)o.hp+=Math.round(Math.min(o.max*.08,o.max-o.hp))}
    if(TDVIS)TDFX.push({k:'ring',x:e.x,y:e.y-e.r*.6,c:'#6dffa0',R:60,t:0,life:.4})}}
   e.d+=e.spd*dt*(e.slow>0?.5:1);const xy=tdAt(e.d);e.x=xy[0];e.y=xy[1];
-  if(e.d>=TDLEN){S.base-=e.boss?5:1;e.hp=0;e.gone=1;S.leak++;if(TDVIS){banner(e.boss?'王衝進基地了！-5':'有敵人跑進基地！-1',1);shake=.3}continue}
+  if(e.d>=TDLEN){const dm=e.boss?5:1,bk=Math.min(S.bsh,dm);S.bsh-=bk;S.base-=dm-bk;if(bk&&TDVIS)banner('護盾擋下 '+bk+' 點！');e.hp=0;e.gone=1;S.leak++;if(TDVIS){banner(e.boss?'王衝進基地了！-5':'有敵人跑進基地！-1',1);shake=.3}continue}
   if(e.boss){e.chg-=dt;if(e.chg<=3&&!e.warned){e.warned=1;if(TDVIS)banner('王在蓄力！3 秒後全場暈 2 秒',1)}
    if(e.chg<=0){e.chg=11;e.warned=0;S.ms.forEach(m=>{if(m.guard<=0)m.stun=Math.max(m.stun,2)});if(TDVIS){shake=.5;banner('王的重擊！沒護盾的都暈了',1)}}}}
  const born=[];
@@ -1119,7 +1119,7 @@ function tdProf(x){const s=stats(x),d=DEF[x.kind];x.eq=(x.eq||[]).filter(p=>x.aw
  const sk=o=>({n:o.n,k:o.k,p:o.p,cd:o.cd,r:o.r||''});
  return{kind:x.kind,name:x.name,el:x.el,acc:x.acc||null,lv:lvOf(x),evo:x.evo?1:0,atk:s.atk,spd:s.spd,crit:s.crit,nm:{n:d.nm.n,p:d.nm.p},core:sk(d.core),sp:x.eq.map(p=>sk(x.parts[p]))}}
 const tdErr=e=>'（'+escH(e&&(e.code||e.message)||e)+'）';
-function tdMsg(m){TD.msg=m;tdUI()}
+function tdMsg(m){TD.msg=m;TD.msgT=0;tdUI()}
 async function tdCreate(){
  if(!tdNick())return tdMsg('先在上面填暱稱。');tdMsg('建立房間中…');
  try{const{db,fs,uid}=await fbInit(),k=form.map(u=>tdProf(getI(u)));
@@ -1218,7 +1218,7 @@ function tdLeaveLocal(m){if(TD.un)TD.un();Object.assign(TD,{un:null,ph:'none',ri
 function tdE(){const r=TD.room;if(!r)return null;const raw={...(r.pos||{})};if(TD.me&&TD.ph==='prep')raw[fbUid]=TD.me;return tdEcon(r,TD.n,raw,TD.vp[TD.n-1],TD.inc)}
 function tdEff(){const E=tdE();return E?tdPlace(TD.room,E.P,E.tw):[]}
 function tdGold(){const E=tdE();return E?(E.gold[fbUid]||0):0}
-function tdAct(fn,ok){const back=tdClone(TD.me);fn(TD.me);const E=tdE();if((E.gold[fbUid]||0)<0){TD.me=back;return tdMsg('金幣不夠。')}TD.posT=.4;TD.msg=ok||'';tdUI()}
+function tdAct(fn,ok){const back=tdClone(TD.me);fn(TD.me);const E=tdE();if((E.gold[fbUid]||0)<0){TD.me=back;return tdMsg('金幣不夠。')}TD.posT=.4;TD.msg=ok||'';TD.msgT=ok?performance.now():0;tdUI()}
 function tdClick(x,y){
  if(TD.ph!=='prep'||!TD.me)return;const i=TDSLOT.findIndex(q=>(q[0]-x)*(q[0]-x)+(q[1]-y)*(q[1]-y)<34*34);if(i<0)return;
  const E=tdE(),eff=tdPlace(TD.room,E.P,E.tw),at=eff.find(o=>o.sl===i),tw=E.tw.find(w=>w.sl===i);
@@ -1232,6 +1232,7 @@ function tdClick(x,y){
 cv.addEventListener('pointerdown',e=>{if(tab!=='td')return;const b=cv.getBoundingClientRect();tdClick((e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*H)});
 function tdFrame(dt){
  if(TD.ph==='none')return;
+ if(TD.msgT&&performance.now()-TD.msgT>4000){TD.msg='';TD.msgT=0;tdUI()}
  if(TD.ph==='fight'&&TD.S){const r=TD.room;
   if(r&&r.g&&r.g[TD.n+1]){TDVIS=false;while(!TD.S.end)tdStep(TD.S)} // 落後別人一波以上：直接算完
   else{TDVIS=tab==='td';TD.acc+=dt*TD.spd;let k=0;while(TD.acc>=TDT&&!TD.S.end&&k<200){tdStep(TD.S);TD.acc-=TDT;k++}TDVIS=false}
@@ -1272,14 +1273,14 @@ function tdRender(){
   else{cx.font=`900 ${f.big?20:15}px "Noto Sans TC",sans-serif`;cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.7)';const y=f.y-p*26;cx.strokeText(f.txt,f.x,y);cx.fillStyle=f.c;cx.fillText(f.txt,f.x,y)}
   cx.globalAlpha=1}
  cx.font='900 20px "Noto Sans TC",sans-serif';cx.textAlign='left';cx.lineWidth=5;cx.strokeStyle='rgba(0,0,0,.6)';
- const top=TD.ph==='none'?'連線塔防：在下面建立或加入房間':TD.ph==='lobby'?'等待開始…':`第 ${TD.n+1} 波　基地 ${hp}/${TDBASE}`+(TD.ph==='prep'?`　佈陣 ${Math.max(0,Math.ceil(TD.prepT))} 秒`:'');
+ const top=TD.ph==='none'?'連線塔防：在下面建立或加入房間':TD.ph==='lobby'?'等待開始…':`第 ${TD.n+1} 波　基地 ${hp}/${TDBASE}`+(TD.S&&TD.S.bsh?` 🛡${TD.S.bsh}`:'')+(TD.ph==='prep'?`　佈陣 ${Math.max(0,Math.ceil(TD.prepT))} 秒`:'');
  cx.strokeText(top,14,30);cx.fillStyle='#fff';cx.fillText(top,14,30)}
 function tdHud(){const el=$('tdInfo'),r=TD.room;if(!r)return;
  const us=tdOrder(r),rd=us.filter(u=>r.rd&&r.rd[u]>=TD.n).length;
  if(el)el.textContent=TD.ph==='prep'?`第 ${TD.n+1} 波・佈陣中：剩 ${Math.max(0,Math.ceil(TD.prepT))} 秒・已準備 ${rd}/${us.length}`+(TD.prepT<0?'（等房主開始…）':''):TD.ph==='fight'?`第 ${TD.n+1} 波・戰鬥中・敵人 ${TD.S?TD.S.en.length+TD.S.q.length:0} 隻`:'';
- const bh=$('tdBaseN');if(bh)bh.textContent=(TD.S?TD.S.base:TD.base)+' / '+TDBASE;
+ const bh=$('tdBaseN');if(bh)bh.textContent=(TD.S?TD.S.base:TD.base)+' / '+TDBASE+(TD.S&&TD.S.bsh?' 🛡'+TD.S.bsh:'');
  const sk=$('tdSk');if(sk)sk.innerHTML=tdSkHTML();const st=$('tdSt');if(st){st.innerHTML=tdStHTML();const d=st.querySelector('details');if(d)d.ontoggle=()=>{TD.stOpen=d.open}}}
-const TDSKD={big:'打血最多的',focus:'打血最多的・必暴擊',exec:'打殘血的・半血以下 ×2',aoe:'範圍內全體',blaze:'全體・無視防禦',steam:'全體＋暈 1 秒',root:'全體＋定身・打斷王蓄力',freeze:'全體＋冰凍・打斷王蓄力',slowAll:'全體＋減速',defDown:'敵人受傷 +30%',stunOne:'打最前面＋暈',slowOne:'打最前面＋減速',bash:'打最前面＋自己護盾',selfShield:'自己護盾（擋王重擊）',teamShield:'全隊護盾（擋王重擊）',inv:'全隊無敵（擋王重擊）',haste:'全隊加速',healAll:'基地 +1 血（每波一次）',spring:'基地 +1 血（每波一次）'};
+const TDSKD={big:'打血最多的',focus:'打血最多的・必暴擊',exec:'打殘血的・半血以下 ×2',aoe:'範圍內全體',blaze:'全體・無視防禦',steam:'全體＋暈 1 秒',root:'全體＋定身・打斷王蓄力',freeze:'全體＋冰凍・打斷王蓄力',slowAll:'全體＋減速',defDown:'敵人受傷 +30%',stunOne:'打最前面＋暈',slowOne:'打最前面＋減速',bash:'打最前面＋自己護盾',selfShield:'自己護盾（擋王重擊）',teamShield:'全隊護盾（擋王重擊）',inv:'全隊無敵（擋王重擊）',haste:'全隊加速',healAll:'基地 +1 血，滿血就給護盾（每波一次）',spring:'基地 +1 血，滿血就給護盾（每波一次）'};
 function tdSkHTML(){const r=TD.room;if(!r)return'';const us=tdOrder(r);
  let L;if(TD.ph==='fight'&&TD.S)L=TD.S.ms.map(m=>({u:m.u,oi:m.oi,name:m.name,up:m.up,stun:m.stun,sk:[m.auto[1],...m.sp].map(s=>({n:s.n,k:s.k,cd:s.cd,t:s.t}))}));
  else{const E=tdE();if(!E)return'';L=tdPlace(r,E.P,E.tw).map(o=>{const p=o.pf,sp=p.spd||100;return{u:o.u,oi:o.oi,name:p.name,up:(E.P[o.u]&&E.P[o.u].u[o.j])||0,sk:[{...p.core,cd:p.core.cd*100/sp},...(p.sp||[])]}})}
@@ -1294,7 +1295,7 @@ function tdStHTML(){const r=TD.room;if(!r)return'';const us=tdOrder(r),live=TD.p
   us.map((u,i)=>{const o=tot(u);return'<tr><td style="color:'+TDCOL[i]+'"><b>'+escH(r.pl[u].n)+'</b></td>'+(ov?'':'<td>'+wv(u)+'</td>')+'<td>'+o.d+'</td><td>'+o.h+'</td><td>'+o.s+'</td><td>'+o.a+'</td></tr>'}).join('')+'</table>';
  if(cur.length&&!ov)h+='<details'+(TD.stOpen?' open':'')+'><summary>每隻怪（'+(live?'本波':'上一波')+'）</summary><table class="lbt"><tr><th>怪物</th><th>傷害</th><th>治癒</th><th>輔助</th></tr>'+
   cur.slice().sort((a,c)=>c.dmg-a.dmg).map(m=>'<tr><td style="border-left:5px solid '+TDCOL[m.oi]+'">'+escH(m.name)+'</td><td>'+m.dmg+'</td><td>'+m.heal+'</td><td>'+m.sup+'</td></tr>').join('')+'</table></details>';
- return h+'<p class="hint">治癒：幫基地回的血。輔助：放護盾、加速、控場、減防的次數。塔加成：你的戰鼓塔幫大家多打的傷害。</p>'}
+ return h+'<p class="hint">治癒：幫基地回血或加護盾的次數（護盾可擋 1 點傷害，只在這一波有效）。輔助：放護盾、加速、控場、減防的次數。塔加成：你的戰鼓塔幫大家多打的傷害。</p>'}
 function tdCoopTable(){if(!TD.coop)return'<p class="hint">讀取中…</p>';if(TD.coopErr)return'<p class="hint">'+TD.coopErr+'</p>';
  return TD.coop.length?'<table class="lbt"><tr><th>名次</th><th>隊員</th><th>波數</th><th>人數</th><th>日期</th></tr>'+TD.coop.map((r,i)=>'<tr><td>'+(['🥇','🥈','🥉'][i]||i+1)+'</td><td>'+escH(r.names)+'</td><td>'+escH(r.wv)+' 波</td><td>'+escH(r.n)+' 人</td><td>'+escH(r.d)+'</td></tr>').join('')+'</table>':'<p class="hint">還沒有紀錄，第一隊上榜吧！</p>'}
 function tdUI(){
