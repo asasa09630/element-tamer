@@ -1378,7 +1378,8 @@ function pvUI(){
 }
 
 const fHome={p:$('field').parentNode,n:$('field').nextSibling};
-{const hm=location.hash.match(/^#td-(d{4})$/);if(hm){TD.code=hm[1];setTimeout(()=>showTab('td'),0)}}
+function tdHash(){const hm=location.hash.match(/^#td-(\d{4})$/);if(!hm)return;TD.code=hm[1];setTimeout(()=>{if(tab!=='td')showTab('td');if(TD.ph==='none'){if(tdNick())tdJoin(TD.code);else tdMsg('填好暱稱後按「加入」就能進房間 '+TD.code+'。')}},0)}
+tdHash();addEventListener('hashchange',tdHash);
 load();$('tabB').onclick=()=>showTab('battle');$('tabF').onclick=()=>{if(state==='play'){banner('戰鬥中不能融合');return}showTab('fuse')};
 $('tabP').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能去 PvP');return}showTab('pvp')};
 $('tabG').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能抽獎');return}showTab('gacha')};
