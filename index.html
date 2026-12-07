@@ -140,6 +140,11 @@ button.on{background:var(--gold);color:#2a1d00;box-shadow:none}
 .stg small{font-size:10px;color:var(--gold);letter-spacing:-1px}
 .stg .sel{box-shadow:0 0 0 3px var(--gold)}.stg button:disabled{opacity:.4;cursor:default}
 .tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1}
+@media(max-width:600px){.tabs{gap:4px}.tabs button{padding-inline:4px;font-size:13px}}
+.rkme{display:grid;gap:8px;background:var(--card);border-radius:12px;padding:12px 14px;box-shadow:0 0 0 1px var(--line)}
+.rkbig{font-size:34px;font-weight:900;line-height:1.1}.rkbig b{color:#e0a800;font-size:44px}
+.rkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rkrow input{font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;width:12em;max-width:100%}
+#rankV h3{font-size:16px;margin:16px 0 4px}.lbt .gap td{text-align:center;color:var(--mute)}
 #fuseV{display:grid;gap:10px}#fuseV[hidden],#battleV[hidden]{display:none}
 .fhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:17px}
 .fslots{display:flex;align-items:center;gap:8px}.fs{flex:1;min-height:52px;display:grid;place-items:center;border-radius:12px;border:2px dashed var(--line);font-weight:900;text-align:center;padding:4px}
@@ -174,8 +179,8 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
 <div class="wrap">
 <h1>元素馴獸師（試玩）</h1>
 <p class="sub">每隻怪有 6 個部位，本命部位固定，另外隨機 3 個部位「覺醒」變成招式。打關卡拿融合石和新怪物，到「背包・融合」把兩隻怪融合，部位會遺傳。</p>
-<div class="tabs"><button id="tabB" class="on">戰鬥</button><button id="tabF">背包・融合</button><button id="tabP">PvP</button><button id="tabG">抽獎</button></div>
-<div id="fuseV" hidden></div><div id="gachaV" hidden></div><div id="pvpV" hidden><div id="pvStage" hidden></div><div id="pvBody"></div></div>
+<div class="tabs"><button id="tabB" class="on">戰鬥</button><button id="tabF">背包・融合</button><button id="tabP">PvP</button><button id="tabG">抽獎</button><button id="tabR">排行榜</button></div>
+<div id="fuseV" hidden></div><div id="gachaV" hidden></div><div id="rankV" hidden></div><div id="pvpV" hidden><div id="pvStage" hidden></div><div id="pvBody"></div></div>
 <div id="battleV">
 <div class="bstick"><div class="hud"><span id="wv">準備中</span><span id="nx"></span><span class="sp"></span><button class="go" id="goB" hidden>開始</button><button id="autoB">自動：關</button><button id="spdB">1x</button></div>
 <div class="field" id="field"><canvas id="cv"></canvas><div id="ban" class="ban"></div><div id="ov" class="ov show"></div></div><div id="stickLo"></div></div>
@@ -343,7 +348,7 @@ async function netLoad(force){
  netPaint()}
 async function netSubmit(wv,tm){
  const nick=Array.from(nickGet().trim()).slice(0,12).join('');
- if(!nick){netNote='還沒填暱稱，這次成績沒有上傳。回到選隊伍畫面、選 ∞ 無盡試煉，就能填暱稱。';return netLoad(true)}
+ if(!nick){netNote='還沒填暱稱，這次成績沒有上傳。到「排行榜」分頁就能填暱稱。';return netLoad(true)}
  netNote='上傳中…';netPaint();
  try{const{db,fs,uid}=await fbInit(),ref=fs.doc(db,'leaderboard',uid);
   if(netMine===null){const m=await fs.getDoc(ref);netMine=m.exists()?m.data().wv:-1}
@@ -353,6 +358,36 @@ async function netSubmit(wv,tm){
   else netNote='🌐 你在網路上的最佳是 '+netMine+' 波，這次沒超過，所以不更新。';
  }catch(e){netNote='上傳失敗（'+(e.code||e.message||e)+'），本機紀錄已保存。'}
  netLoad(true)}
+/* 排行榜分頁：我的名次＋網路前 50 名＋本機紀錄 */
+let rkData=null,rkErr='',rkBusy=false;
+const rkSort=(a,b)=>b.wv-a.wv||((a.t&&a.t.seconds)||0)-((b.t&&b.t.seconds)||0);
+async function rankLoad(){
+ if(rkBusy)return;rkBusy=true;rankUI();
+ try{const{db,fs,uid}=await fbInit(),col=fs.collection(db,'leaderboard');
+  const snap=await fs.getDocs(fs.query(col,fs.orderBy('wv','desc'),fs.limit(50)));
+  const rows=snap.docs.map(d=>({uid:d.id,...d.data()})).sort(rkSort);
+  const me=await fs.getDoc(fs.doc(db,'leaderboard',uid)),mine=me.exists()?me.data():null;netMine=mine?mine.wv:-1;
+  const total=(await fs.getCountFromServer(col)).data().count;
+  let rank=0;
+  if(mine){const i=rows.findIndex(r=>r.uid===uid);rank=i>=0?i+1:(await fs.getCountFromServer(fs.query(col,fs.where('wv','>',mine.wv)))).data().count+1}
+  rkData={rows,mine,total,rank};rkErr='';netRows=rows.slice(0,20);netAt=Date.now();
+ }catch(e){rkErr='連不上網路排行榜（'+(e.code||e.message||e)+'），下面只顯示這台裝置的紀錄。'}
+ rkBusy=false;rankUI()}
+function rankUI(){
+ const v=$('rankV');if(!v||tab!=='rank')return;const d=rkData;
+ const row=(r,n)=>'<tr class="'+(r.uid===fbUid?'me':'')+'"><td>'+(['🥇','🥈','🥉'][n-1]||n)+'</td><td>'+escH(r.nick)+'</td><td>'+escH(r.wv)+' 波</td><td>'+escH(r.team)+'</td><td>'+escH(r.d)+'</td></tr>';
+ let tbl='';
+ if(d){tbl=d.rows.length?'<table class="lbt"><tr><th>名次</th><th>暱稱</th><th>波數</th><th>隊伍</th><th>日期</th></tr>'+d.rows.map((r,i)=>row(r,i+1)).join('')+
+  (d.mine&&!d.rows.some(r=>r.uid===fbUid)?'<tr class="gap"><td colspan="5">⋯</td></tr>'+row({uid:fbUid,...d.mine},d.rank):'')+'</table>':'<p class="hint">網路排行榜還沒有人，第一個上榜吧！</p>'}
+ else if(!rkErr)tbl='<p class="hint">讀取中…</p>';
+ v.innerHTML='<div class="rkme"><div class="rkbig">'+(d&&d.mine?'第 <b>'+d.rank+'</b> 名':(d?'還沒上榜':'我的名次'))+'</div>'+
+  '<div>'+(d&&d.mine?'你的最佳：'+escH(d.mine.wv)+' 波・目前共 '+d.total+' 位玩家上榜':(d?'到「戰鬥」選 ∞ 無盡試煉，打完一局就會自動上榜（要先填暱稱）。':(rkErr?'':'讀取中…')))+'</div>'+
+  '<div class="rkrow"><label>暱稱：<input id="nickR" maxlength="12" placeholder="例如：馴獸師小明"></label><button id="rkRe"'+(rkBusy?' disabled':'')+'>'+(rkBusy?'讀取中…':'↻ 重新整理')+'</button></div>'+
+  '<p class="hint">暱稱最多 12 字。改名後，要打出更好的成績，網路上的名字才會更新。</p></div>'+
+  (rkErr?'<p class="hint">'+escH(rkErr)+'</p>':'')+
+  '<h3>🌐 網路排行榜（前 50 名）</h3>'+tbl+'<h3>📱 這台裝置的紀錄</h3>'+lbTable();
+ const ni=$('nickR');ni.value=nickGet();ni.oninput=()=>nickSet(ni.value.trim());
+ $('rkRe').onclick=()=>rankLoad()}
 let stage=0,WAVES=STAGES[0].waves,STG=STAGES[0],SC=1,prog=[];
 try{prog=JSON.parse(localStorage.getItem('ets-prog')||'[]')}catch(e){}
 const unlocked=i=>i===0||unlockAll||(STAGES[i].endless?(prog[3]||0)>0:(prog[i-1]||0)>0); // 無盡要先過第 4 關
@@ -473,10 +508,10 @@ function card(x,cls,attr){const s=stats(x),d=DEF[x.kind];return`<button class="r
  <div class="un">沒覺醒：${slots(x.kind).filter(p=>!x.awake.includes(p)).map(p=>x.parts[p].part).join('、')}</div>${d.weak?`<div class="weak">缺點：${d.weak}</div>`:''}</button>`}
 
 function showTab(tb){
- tab=tb;$('tabB').classList.toggle('on',tb==='battle');$('tabF').classList.toggle('on',tb==='fuse');$('tabP').classList.toggle('on',tb==='pvp');$('tabG').classList.toggle('on',tb==='gacha');
- $('battleV').hidden=tb!=='battle';$('fuseV').hidden=tb!=='fuse';$('pvpV').hidden=tb!=='pvp';$('gachaV').hidden=tb!=='gacha';
+ tab=tb;$('tabB').classList.toggle('on',tb==='battle');$('tabF').classList.toggle('on',tb==='fuse');$('tabP').classList.toggle('on',tb==='pvp');$('tabG').classList.toggle('on',tb==='gacha');$('tabR').classList.toggle('on',tb==='rank');
+ $('battleV').hidden=tb!=='battle';$('fuseV').hidden=tb!=='fuse';$('pvpV').hidden=tb!=='pvp';$('gachaV').hidden=tb!=='gacha';$('rankV').hidden=tb!=='rank';
  const fd=$('field');if(tb==='pvp'){$('pvStage').appendChild(fd);fd.classList.add('pvmode')}else if(fd.classList.contains('pvmode')){fHome.p.insertBefore(fd,fHome.n);fd.classList.remove('pvmode')}
- if(tb==='fuse')fuseUI();else if(tb==='pvp')pvUI();else if(tb==='gacha')gachaUI();else if(state!=='play')setup();
+ if(tb==='fuse')fuseUI();else if(tb==='pvp')pvUI();else if(tb==='gacha')gachaUI();else if(tb==='rank'){rankUI();rankLoad()}else if(state!=='play')setup();
 }
 function fmsg(t){const m=$('fmsg');if(m)m.textContent=t}
 // ---------- 分解：把不要的怪換成碎片，10 碎片 = 1 融合石；隊伍裡的 3 隻不能分解 ----------
@@ -1062,7 +1097,8 @@ function pvUI(){
 const fHome={p:$('field').parentNode,n:$('field').nextSibling};
 load();$('tabB').onclick=()=>showTab('battle');$('tabF').onclick=()=>{if(state==='play'){banner('戰鬥中不能融合');return}showTab('fuse')};
 $('tabP').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能去 PvP');return}showTab('pvp')};
-$('tabG').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能抽獎');return}showTab('gacha')};setup();requestAnimationFrame(frame);
+$('tabG').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能抽獎');return}showTab('gacha')};
+$('tabR').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能看排行榜');return}showTab('rank')};setup();requestAnimationFrame(frame);
 }
 </script>
 </body>
