@@ -149,7 +149,9 @@ button.on{background:var(--gold);color:#2a1d00;box-shadow:none}
 .tdbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.tdbig{font-size:22px;font-weight:900}
 .tdcode{font-size:40px;font-weight:900;letter-spacing:.12em;line-height:1}
 .tdpl{display:grid;gap:6px;margin:8px 0}.tdpl>div{background:var(--card);border-radius:10px;padding:6px 10px;box-shadow:0 0 0 1px var(--line);border-left:6px solid var(--c)}
-.tdme{display:flex;flex-wrap:wrap;gap:6px}.tdme button.on{outline:3px solid #ffc93c}
+.tdme{display:flex;flex-wrap:wrap;gap:6px}.tdme button.on,.tdbar button.on{outline:3px solid #ffc93c}
+.tdmon{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tdsk>div{background:var(--card);border-radius:10px;padding:5px 8px;margin:5px 0;box-shadow:0 0 0 1px var(--line);border-left:6px solid var(--c)}
+.tdchip{display:inline-block;border-radius:8px;padding:2px 7px;margin:3px 4px 0 0;font-size:13px;box-shadow:0 0 0 1px var(--line)}.tdchip.rd{box-shadow:0 0 0 2px #5fcf6a}.tdst{color:#e0a800;font-weight:900}
 #tdCode{font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;width:7em}.lbt .gap td{text-align:center;color:var(--mute)}
 #fuseV{display:grid;gap:10px}#fuseV[hidden],#battleV[hidden]{display:none}
 .fhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:17px}
@@ -890,9 +892,11 @@ function render(){
 // ---------- 連線塔防（1～3 人、波次制、共同基地）----------
 // 確定性模擬：固定步長＋種子亂數，每台電腦自己算、結果一樣；網路只傳隊伍、佈陣、每波鎖定的站位（Firestore rooms/房號）
 /*TDSIM-START*/
-const TDV=1,TDT=1/30,TDR=190,TDBASE=20,TDPREP=20,TDCOL=['#4da3ff','#ff6fb5','#ffd23c'];
+const TDV=2,TDT=1/30,TDR=190,TDBASE=20,TDPREP=20,TDCOL=['#4da3ff','#ff6fb5','#ffd23c'];
+const TDG0=100,TDUPC=[60,90,130,180,240],TDGIFT=50; // 開局金幣、怪物升級費用（★1～★5）、一次轉帳金額
+const TDTW={drum:{n:'戰鼓塔',c:150,R:150,col:'#ff8a3c',ch:'鼓',d:'範圍內所有人的怪攻擊 +25%'},frost:{n:'冰霜塔',c:150,R:140,col:'#7fd7ff',ch:'冰',d:'範圍內的敵人走路慢一半'},scout:{n:'偵查塔',c:120,R:150,col:'#c59bff',ch:'偵',d:'範圍內所有人的怪攻擊範圍 +20%'}};
 const TDPATH=[[830,70],[640,70],[640,320],[420,320],[420,90],[200,90],[200,300],[70,300]];
-const TDSLOT=[[730,150],[700,250],[760,340],[530,150],[530,250],[530,375],[320,170],[320,260],[310,370],[110,95],[115,200],[130,375]];
+const TDSLOT=[[730,150],[700,250],[760,340],[530,150],[530,250],[530,375],[320,170],[320,260],[310,370],[110,95],[115,200],[130,375],[470,215],[590,200],[370,215],[260,335],[775,235],[590,375]];
 const TDSEG=[];let TDLEN=0;
 for(let i=1;i<TDPATH.length;i++){const a=TDPATH[i-1],b=TDPATH[i],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.sqrt(dx*dx+dy*dy);TDSEG.push({a,dx,dy,l,s:TDLEN});TDLEN+=l}
 const tdAt=d=>{for(const g of TDSEG)if(d<=g.s+g.l){const q=(d-g.s)/g.l;return[g.a[0]+g.dx*q,g.a[1]+g.dy*q]}const z=TDPATH[TDPATH.length-1];return[z[0],z[1]]};
@@ -905,19 +909,48 @@ function tdWave(i,R,np){
  if(i%5===4){const b=pk(ELS);let sw=pk(ELS);while(sw===b)sw=pk(ELS);q.splice(1,0,{el:b,boss:1,swEl:sw,bhp:i>=19?.8:.6})}
  return q}
 const tdOrder=room=>Object.keys((room&&room.pl)||{}).sort((a,b)=>(room.pl[a].j-room.pl[b].j)||(a<b?-1:1));
-function tdPlace(room,pos){ // 每隻怪站哪一格；沒放或撞到別人的，依序補空格
- const out=[],used=new Set();
- tdOrder(room).forEach((u,oi)=>{const want=(pos&&pos[u])||[];(room.pl[u].k||[]).forEach((pf,j)=>{let sl=want[j];
+const tdUpC=l=>{let c=0;for(let i=0;i<l;i++)c+=TDUPC[i];return c};
+function tdPl(x){ // 每個人的計畫：p 站位、u 每隻怪的★、w 蓋的塔{格:種類}、gv 累計轉給誰多少
+ x=x||{};if(Array.isArray(x))x={p:x};
+ const p=Array.isArray(x.p)?[0,1,2].map(i=>Number.isInteger(x.p[i])?x.p[i]:-1):null;
+ const u=[0,1,2].map(i=>{const v=x.u&&x.u[i];return Number.isInteger(v)?Math.max(0,Math.min(TDUPC.length,v)):0});
+ const w={};if(x.w)for(const k of Object.keys(x.w)){const s=+k;if(Number.isInteger(s)&&s>=0&&s<TDSLOT.length&&TDTW[x.w[k]])w[s]=x.w[k]}
+ const gv={};if(x.gv)for(const k of Object.keys(x.gv)){const v=x.gv[k];if(Number.isInteger(v)&&v>0)gv[k]=v}
+ return{p,u,w,gv}}
+function tdEcon(room,n,raw,prev,inc){ // 算出這一波大家「合法」的計畫、塔、金幣（大家算出來都一樣）
+ const us=tdOrder(room),np=Math.max(1,Math.min(3,us.length));let I=TDG0;for(let k=0;k<n;k++)I+=Math.floor(((inc&&inc[k])||0)/np);
+ const PV={},P={};
+ us.forEach(u=>{const a=tdPl(prev&&prev[u]),b=tdPl(raw&&raw[u]);PV[u]=a;
+  const w={...b.w};for(const s in a.w)w[s]=a.w[s]; // 蓋好的塔不會消失
+  const gv={};for(const v of us)if(v!==u){const g=Math.max(a.gv[v]||0,b.gv[v]||0);if(g)gv[v]=g}
+  P[u]={p:b.p||a.p||[-1,-1,-1],u:b.u.map((l,i)=>Math.max(l,a.u[i])),w,gv}});
+ let tw,gold;
+ const calc=()=>{tw=[];const used=new Set();
+  us.forEach((u,oi)=>{for(const s in PV[u].w){tw.push({sl:+s,t:PV[u].w[s],u,oi});used.add(+s)}});
+  us.forEach((u,oi)=>{for(const s of Object.keys(P[u].w).map(Number).sort((a,b)=>a-b)){if(PV[u].w[s])continue;if(used.has(s)){delete P[u].w[s];continue}used.add(s);tw.push({sl:s,t:P[u].w[s],u,oi})}});
+  gold={};us.forEach(u=>{let g=I;for(const v of us)if(v!==u)g+=P[v].gv[u]||0;
+   for(const v in P[u].gv)g-=P[u].gv[v];P[u].u.forEach(l=>{g-=tdUpC(l)});for(const s in P[u].w)g-=TDTW[P[u].w[s]].c;gold[u]=g})};
+ for(let it=0;it<6;it++){calc();const bad=us.find(u=>gold[u]<0);if(!bad)break; // 錢不夠：這個人這一波買的都不算
+  const a=PV[bad];P[bad]={p:P[bad].p,u:a.u.slice(),w:{...a.w},gv:{...a.gv}}}
+ calc();return{P,tw,gold,us}}
+function tdBuf(E,u,j,sl){ // 某隻怪身上的加成：★、戰鼓塔、偵查塔
+ const up=(E.P[u]&&E.P[u].u[j])||0,q=TDSLOT[sl];let dr='',sc=0;
+ for(const w of E.tw){const z=TDSLOT[w.sl],dx=z[0]-q[0],dy=z[1]-q[1],R=TDTW[w.t].R;if(dx*dx+dy*dy>R*R)continue;if(w.t==='drum'&&!dr)dr=w.u;if(w.t==='scout')sc=1}
+ return{up,dr,rg:TDR*(1+.04*up)*(sc?1.2:1)}}
+function tdPlace(room,P,tw){ // 每隻怪站哪一格；沒放、撞到別人或撞到塔的，依序補空格
+ const out=[],used=new Set((tw||[]).map(t=>t.sl));
+ tdOrder(room).forEach((u,oi)=>{const want=(P&&P[u]&&P[u].p)||[];(room.pl[u].k||[]).forEach((pf,j)=>{let sl=want[j];
   if(!(Number.isInteger(sl)&&sl>=0&&sl<TDSLOT.length)||used.has(sl))sl=-1;else used.add(sl);out.push({u,oi,j,pf,sl})})});
  for(const m of out)if(m.sl<0){for(let i=0;i<TDSLOT.length;i++)if(!used.has(i)){m.sl=i;used.add(i);break}}
  return out}
-function tdNew(room,n,base,pos){
- const R=tdRng((room.seed+Math.imul(n+1,40503))>>>0),np=Math.max(1,Math.min(3,tdOrder(room).length));
- const ms=tdPlace(room,pos).map(o=>{const p=o.pf,sp=p.spd||100,xy=TDSLOT[o.sl];
+function tdNew(room,n,base,raw,prev,inc){
+ const R=tdRng((room.seed+Math.imul(n+1,40503))>>>0),np=Math.max(1,Math.min(3,tdOrder(room).length)),E=tdEcon(room,n,raw,prev,inc);
+ const ms=tdPlace(room,E.P,E.tw).map(o=>{const p=o.pf,sp=p.spd||100,xy=TDSLOT[o.sl],B=tdBuf(E,o.u,o.j,o.sl);
   const auto=[{n:p.nm.n,k:'hit',p:p.nm.p,cd:1.3},{...p.core,core:1}].map(s=>({...s,cd:s.cd*100/sp,t:s.cd*(.3+R()*.4)}));
-  return{u:o.u,oi:o.oi,j:o.j,sl:o.sl,x:xy[0],y:xy[1],id:p.kind,name:p.name,el:p.el,acc:p.acc,evo:p.evo,lv:p.lv,atk:p.atk,crit:p.crit,spd:sp,
-   auto,sp:(p.sp||[]).map(s=>({...s,t:s.cd*.4})),stun:0,guard:0,haste:0,healed:0,hit:0,dmg:0}});
- return{n,base,np,R,SC:.7*(1+.035*n),ms,en:[],q:tdWave(n,R,np),spT:.5,tt:0,end:'',leak:0}}
+  return{u:o.u,oi:o.oi,j:o.j,sl:o.sl,x:xy[0],y:xy[1],id:p.kind,name:p.name,el:p.el,acc:p.acc,evo:p.evo,lv:p.lv,atk:p.atk*(1+.15*B.up),crit:p.crit,spd:sp,
+   up:B.up,dr:B.dr,rg:B.rg,auto,sp:(p.sp||[]).map(s=>({...s,t:s.cd*.4})),stun:0,guard:0,haste:0,healed:0,hit:0,dmg:0,heal:0,sup:0}});
+ const fr=E.tw.filter(w=>w.t==='frost').map(w=>TDSLOT[w.sl]);
+ return{n,base,np,R,SC:.7*(1+.035*n),E,tw:E.tw,fr,ms,en:[],q:tdWave(n,R,np),spT:.5,tt:0,end:'',leak:0,gold:0,as:{}}}
 function tdSpawn(S,o,d0){
  const lv=S.n+1,hm=TDHP[S.np-1];
  if(o.boss){const hp=Math.round(4200*S.SC*(o.bhp||1)*hm*TDBOSS);S.en.push({el:o.el,boss:1,swEl:o.swEl,hp,max:hp,def:30,d:0,spd:30,r:o.bhp<1?36:46,stun:0,slow:0,vul:0,chg:11,warned:0,hit:0,ph:S.R()*6,x:TDPATH[0][0],y:TDPATH[0][1]});return}
@@ -926,35 +959,35 @@ function tdSpawn(S,o,d0){
  hp=Math.round(hp);const d=d0||0,xy=tdAt(d);
  S.en.push({el:o.el,type:o.type,hp,max:hp,def,d,spd:55+S.R()*15,r,stun:0,slow:0,vul:0,ht:4,hit:0,ph:S.R()*6,x:xy[0],y:xy[1]})}
 function tdDmg(S,m,e,p,nodef,crit){
- const cr=crit||S.R()*100<m.crit,mu=mult(m.el,e.el),v=Math.max(1,Math.round(m.atk*p*(cr?1.5:1)*mu*(e.vul>0?1.3:1)*(nodef?1:100/(100+e.def))));
- m.dmg+=Math.min(v,Math.max(0,e.hp));e.hp-=v;e.hit=.12;
+ const cr=crit||S.R()*100<m.crit,mu=mult(m.el,e.el),v=Math.max(1,Math.round(m.atk*p*(cr?1.5:1)*mu*(e.vul>0?1.3:1)*(m.dr?1.25:1)*(nodef?1:100/(100+e.def))));
+ const got=Math.min(v,Math.max(0,e.hp));m.dmg+=got;if(m.dr)S.as[m.dr]=(S.as[m.dr]||0)+got-Math.round(got/1.25);e.hp-=v;e.hit=.12;
  if(TDVIS)TDFX.push({k:'txt',x:e.x+(Math.random()*16-8),y:e.y-e.r*1.3,txt:(cr?'暴 ':'')+v+(mu>1?' 剋!':''),c:mu>1?'#ffe15a':cr?'#ffb347':mu<1?'#b8c4c9':'#fff',big:mu>1||cr,t:0,life:.8});
  if(e.boss&&e.swEl&&!e.sw&&e.hp>0&&e.hp<e.max/2){e.sw=1;e.el=e.swEl;if(TDVIS)banner('王變成'+EL[e.el].n+'屬性了！',1)}}
 function tdCast(S,m,s){
- const R2=TDR*TDR,L=S.en.filter(e=>{const dx=e.x-m.x,dy=e.y-m.y;return e.hp>0&&dx*dx+dy*dy<=R2});
+ const R2=m.rg*m.rg,L=S.en.filter(e=>{const dx=e.x-m.x,dy=e.y-m.y;return e.hp>0&&dx*dx+dy*dy<=R2});
  if(!L.length)return false;
  const first=L.reduce((a,b)=>b.d>a.d?b:a),boss=L.find(e=>e.boss),big=boss||L.reduce((a,b)=>b.hp>a.hp?b:a),C=EL[m.el].c;
  const ring=(c,R)=>{if(TDVIS)TDFX.push({k:'ring',x:m.x,y:m.y-10,c,R,t:0,life:.45})},bolt=(e,c,wd)=>{if(TDVIS)TDFX.push({k:'bolt',x1:m.x,y1:m.y-22,x2:e.x,y2:e.y-e.r*.5,c,wd,t:0,life:.18})};
- const all=fn=>{L.forEach(fn);ring(C,TDR)},intr=()=>{if(boss&&boss.chg<=3){boss.chg=11;boss.warned=0;if(TDVIS)banner('打斷了王的蓄力！')}};
+ const all=fn=>{L.forEach(fn);ring(C,m.rg)},intr=()=>{if(boss&&boss.chg<=3){boss.chg=11;boss.warned=0;if(TDVIS)banner('打斷了王的蓄力！')}};
  switch(s.k){
   case'big':tdDmg(S,m,big,s.p);bolt(big,C,10);return true;
   case'focus':tdDmg(S,m,big,s.p,false,true);bolt(big,'#ffe15a',10);return true;
   case'exec':{const e=L.reduce((a,b)=>b.hp/b.max<a.hp/a.max?b:a);tdDmg(S,m,e,s.p*(e.hp<e.max/2?2:1));bolt(e,C,8);return true}
   case'aoe':all(e=>tdDmg(S,m,e,s.p));return true;
   case'blaze':all(e=>tdDmg(S,m,e,s.p,true));return true;
-  case'steam':all(e=>{tdDmg(S,m,e,s.p);e.stun=Math.max(e.stun,1)});return true;
-  case'root':intr();all(e=>{tdDmg(S,m,e,s.p);e.stun=Math.max(e.stun,e.boss?1.5:2.5)});return true;
-  case'freeze':intr();all(e=>{tdDmg(S,m,e,s.p);e.stun=Math.max(e.stun,e.boss?2:4)});return true;
-  case'slowAll':all(e=>{tdDmg(S,m,e,s.p);e.slow=Math.max(e.slow,s.core?2.5:4)});return true;
-  case'defDown':all(e=>{e.vul=Math.max(e.vul,s.p)});return true;
+  case'steam':m.sup++;all(e=>{tdDmg(S,m,e,s.p);e.stun=Math.max(e.stun,1)});return true;
+  case'root':m.sup++;intr();all(e=>{tdDmg(S,m,e,s.p);e.stun=Math.max(e.stun,e.boss?1.5:2.5)});return true;
+  case'freeze':m.sup++;intr();all(e=>{tdDmg(S,m,e,s.p);e.stun=Math.max(e.stun,e.boss?2:4)});return true;
+  case'slowAll':m.sup++;all(e=>{tdDmg(S,m,e,s.p);e.slow=Math.max(e.slow,s.core?2.5:4)});return true;
+  case'defDown':m.sup++;all(e=>{e.vul=Math.max(e.vul,s.p)});return true;
   case'stunOne':tdDmg(S,m,first,s.p);first.stun=Math.max(first.stun,first.boss?.6:1.2);bolt(first,'#8be36b',4);return true;
   case'slowOne':tdDmg(S,m,first,s.p);first.slow=Math.max(first.slow,3);bolt(first,'#bfe8ff',4);return true;
   case'bash':tdDmg(S,m,first,s.p);m.guard=Math.max(m.guard,4);bolt(first,C,6);return true;
   case'selfShield':m.guard=Math.max(m.guard,6);return true;
-  case'teamShield':S.ms.forEach(x=>{x.guard=Math.max(x.guard,5)});ring('#7fd0ff',80);return true;
-  case'inv':S.ms.forEach(x=>{x.guard=Math.max(x.guard,s.p+3)});ring('#ffd23c',90);return true;
-  case'haste':S.ms.forEach(x=>{x.haste=Math.max(x.haste,s.p)});ring('#ffe15a',80);return true;
-  case'healAll':case'spring':if(!m.healed&&S.base<TDBASE){m.healed=1;S.base++;if(TDVIS)banner('基地 +1 血')}else{tdDmg(S,m,first,s.p*.5);bolt(first,C,4)}return true;
+  case'teamShield':m.sup++;S.ms.forEach(x=>{x.guard=Math.max(x.guard,5)});ring('#7fd0ff',80);return true;
+  case'inv':m.sup++;S.ms.forEach(x=>{x.guard=Math.max(x.guard,s.p+3)});ring('#ffd23c',90);return true;
+  case'haste':m.sup++;S.ms.forEach(x=>{x.haste=Math.max(x.haste,s.p)});ring('#ffe15a',80);return true;
+  case'healAll':case'spring':if(!m.healed&&S.base<TDBASE){m.healed=1;S.base++;m.heal++;if(TDVIS)banner('基地 +1 血')}else{tdDmg(S,m,first,s.p*.5);bolt(first,C,4)}return true;
   default:tdDmg(S,m,first,s.k==='hit'?s.p:s.p*.6);bolt(first,C,s.core?5:3);return true; // 普攻、本命、補自己的招（塔防裡改成小傷害）
  }}
 function tdStep(S){
@@ -963,9 +996,10 @@ function tdStep(S){
  for(const m of S.ms){m.hit=Math.max(0,m.hit-dt);m.guard=Math.max(0,m.guard-dt);m.haste=Math.max(0,m.haste-dt);
   if(m.stun>0){m.stun=Math.max(0,m.stun-dt);continue}
   const hd=m.haste>0?dt*1.5:dt;
-  for(const s of m.auto){s.t-=hd;if(s.t<=0)s.t=tdCast(S,m,s)?s.cd:.2}
-  for(const s of m.sp){s.t-=hd;if(s.t<=0)s.t=tdCast(S,m,s)?s.cd:.2}}
+  for(const s of m.auto){s.t-=hd;if(s.t<=0)s.t=tdCast(S,m,s)?(s.core&&tdSay(m,s),s.cd):.2}
+  for(const s of m.sp){s.t-=hd;if(s.t<=0)s.t=tdCast(S,m,s)?(tdSay(m,s),s.cd):.2}}
  for(const e of S.en){e.hit=Math.max(0,e.hit-dt);e.vul=Math.max(0,e.vul-dt);e.slow=Math.max(0,e.slow-dt);
+  for(const q of S.fr){const dx=e.x-q[0],dy=e.y-q[1];if(dx*dx+dy*dy<=TDTW.frost.R*TDTW.frost.R){e.slow=Math.max(e.slow,.1);break}}
   if(e.stun>0){e.stun=Math.max(0,e.stun-dt);continue}
   if(e.type==='heal'){e.ht-=dt;if(e.ht<=0){e.ht=4;for(const o of S.en){const dx=o.x-e.x,dy=o.y-e.y;if(o.hp>0&&dx*dx+dy*dy<14400)o.hp+=Math.round(Math.min(o.max*.08,o.max-o.hp))}
    if(TDVIS)TDFX.push({k:'ring',x:e.x,y:e.y-e.r*.6,c:'#6dffa0',R:60,t:0,life:.4})}}
@@ -974,12 +1008,13 @@ function tdStep(S){
   if(e.boss){e.chg-=dt;if(e.chg<=3&&!e.warned){e.warned=1;if(TDVIS)banner('王在蓄力！3 秒後全場暈 2 秒',1)}
    if(e.chg<=0){e.chg=11;e.warned=0;S.ms.forEach(m=>{if(m.guard<=0)m.stun=Math.max(m.stun,2)});if(TDVIS){shake=.5;banner('王的重擊！沒護盾的都暈了',1)}}}}
  const born=[];
- S.en=S.en.filter(e=>{if(e.hp>0)return true;if(TDVIS&&!e.gone)TDFX.push({k:'poof',x:e.x,y:e.y-e.r*.5,c:EL[e.el].c,R:e.r,t:0,life:.45});
+ S.en=S.en.filter(e=>{if(e.hp>0)return true;if(!e.gone)S.gold+=e.boss?60:e.type==='mini'?2:e.type?8:6;if(TDVIS&&!e.gone)TDFX.push({k:'poof',x:e.x,y:e.y-e.r*.5,c:EL[e.el].c,R:e.r,t:0,life:.45});
   if(e.type==='split'&&!e.gone)born.push({el:e.el,type:'mini',hp:Math.round(e.max*.35),d:Math.max(0,e.d-12)},{el:e.el,type:'mini',hp:Math.round(e.max*.35),d:e.d+12});return false});
  born.forEach(o=>tdSpawn(S,o,o.d));
- if(S.base<=0){S.base=0;S.end='lose'}else if(!S.q.length&&!S.en.length)S.end='clear'}
+ if(S.base<=0){S.base=0;S.end='lose'}else if(!S.q.length&&!S.en.length){S.end='clear';S.gold+=20+2*S.n}}
+const tdSay=(m,s)=>{if(TDVIS)TDFX.push({k:'txt',x:m.x,y:m.y-62,txt:s.n,c:TDCOL[m.oi]||'#fff',big:0,t:0,life:1.1})};
 /*TDSIM-END*/
-let TD={ph:'none',rid:'',room:null,un:null,n:0,base:TDBASE,S:null,acc:0,spd:1,prepT:0,sel:-1,pos:null,msg:'',busy:false,posT:0,coop:null,code:'',rw:'',wv:0,hudT:0};
+let TD={ph:'none',rid:'',room:null,un:null,n:0,base:TDBASE,S:null,acc:0,spd:1,prepT:0,sel:-1,me:null,vp:[],inc:[],tot:{},bt:'',msg:'',busy:false,posT:0,coop:null,code:'',rw:'',wv:0,hudT:0};
 const tdNick=()=>Array.from(nickGet().trim()).slice(0,12).join('');
 function tdProf(x){const s=stats(x),d=DEF[x.kind];x.eq=(x.eq||[]).filter(p=>x.awake.includes(p));if(x.eq.length<2)x.eq=bestEq(x);
  const sk=o=>({n:o.n,k:o.k,p:o.p,cd:o.cd,r:o.r||''});
@@ -1007,27 +1042,32 @@ async function tdJoin(rid){
   if(err)return tdMsg(err);tdEnter(rid)}catch(e){tdMsg('加入失敗'+tdErr(e))}}
 async function tdEnter(rid){
  const{db,fs}=await fbInit();if(TD.un)TD.un();
- Object.assign(TD,{rid,room:null,ph:'wait',n:0,base:TDBASE,S:null,pos:null,sel:-1,msg:'',busy:false,rw:''});
+ Object.assign(TD,{rid,room:null,ph:'wait',n:0,base:TDBASE,S:null,me:null,vp:[],inc:[],tot:{},bt:'',last:null,rcv:null,sel:-1,msg:'',busy:false,rw:''});
  try{localStorage.setItem('ets-td',rid)}catch(e){}
  TD.un=fs.onSnapshot(fs.doc(db,'rooms',rid),d=>tdOnRoom(d.exists()?d.data():null),e=>tdMsg('連線中斷'+tdErr(e)));tdUI()}
 function tdOnRoom(r){
  if(TD.ph==='none')return;TD.room=r;
  if(!r||!r.pl||!r.pl[fbUid]){tdLeaveLocal(r?'你已經不在這個房間了。':'房間不見了。');return}
- if(!TD.pos){const p=r.pos&&r.pos[fbUid];TD.pos=p?[...p]:[-1,-1,-1]}
+ if(r.st==='play'&&r.pos){let got=0;const gv={};for(const u in r.pos){const x=r.pos[u];if(u!==fbUid&&x&&x.gv&&x.gv[fbUid]){gv[u]=x.gv[fbUid];got+=x.gv[fbUid]}}
+  if(TD.rcv&&got>TD.rcv.sum)for(const u in gv)if(gv[u]>(TD.rcv.gv[u]||0))banner('🎁 '+((r.pl[u]&&r.pl[u].n)||'隊友')+' 送你 '+(gv[u]-(TD.rcv.gv[u]||0))+' 金！');TD.rcv={sum:got,gv}}
  if(r.st==='lobby')TD.ph='lobby';
  else if(TD.ph==='wait'||TD.ph==='lobby')return tdBegin(r);
  else if(TD.ph==='prep'&&r.g&&r.g[TD.n])return tdFight();
  tdUI()}
 function tdBegin(r){ // 開打；中途重新整理回來的話，已經打完的波數直接算完（不顯示）
- TD.n=0;TD.base=TDBASE;TD.S=null;TDVIS=false;
- while(r.g&&r.g[TD.n]&&r.g[TD.n+1]){const S=tdNew(r,TD.n,TD.base,r.g[TD.n]);while(!S.end)tdStep(S);if(S.end==='lose'){TD.base=0;break}TD.base=S.base;TD.n++}
+ TD.n=0;TD.base=TDBASE;TD.S=null;TD.vp=[];TD.inc=[];TD.tot={};TDVIS=false;
+ while(r.g&&r.g[TD.n]&&r.g[TD.n+1]){const S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);while(!S.end)tdStep(S);tdRec(S);if(S.end==='lose'){TD.base=0;break}TD.base=S.base;TD.n++}
  if(TD.base<=0)return tdOver(TD.n);
  if(r.st==='over'&&!(r.g&&r.g[TD.n]))return tdOver(r.res?r.res.wv:TD.n);
  if(r.g&&r.g[TD.n])tdFight();else tdPrep()}
-function tdPrep(){TD.ph='prep';TD.S=null;TDFX=[];TD.sel=-1;TD.prepT=TD.n===0?30:TDPREP;banner(`第 ${TD.n+1} 波：佈陣時間`+(TD.n%5===4?'（王要來了！）':''),TD.n%5===4);tdUI()}
-function tdFight(){const r=TD.room;TD.S=tdNew(r,TD.n,TD.base,r.g[TD.n]);TD.ph='fight';TD.acc=0;TDFX=[];banner(`第 ${TD.n+1} 波開始！`);tdUI()}
-function tdWaveEnd(){const S=TD.S;if(S.end==='lose'){TD.base=0;return tdOver(TD.n)}
- TD.base=S.base;TD.last=S.ms.map(m=>({u:m.u,name:m.name,dmg:m.dmg,oi:m.oi}));TD.n++;
+function tdRec(S){TD.vp[S.n]=S.E.P;TD.inc[S.n]=S.gold;const T=TD.tot;
+ S.ms.forEach(m=>{const o=T[m.u]||(T[m.u]={d:0,h:0,s:0,a:0});o.d+=m.dmg;o.h+=m.heal;o.s+=m.sup});for(const u in S.as){const o=T[u]||(T[u]={d:0,h:0,s:0,a:0});o.a+=S.as[u]}
+ TD.last={ms:S.ms.map(m=>({u:m.u,oi:m.oi,name:m.name,dmg:m.dmg,heal:m.heal,sup:m.sup})),as:{...S.as},gold:S.gold}}
+const tdClone=x=>JSON.parse(JSON.stringify(x));
+function tdPrep(){TD.ph='prep';TD.S=null;TDFX=[];TD.sel=-1;TD.bt='';const r=TD.room;TD.me=tdClone(tdEcon(r,TD.n,{...(r.pos||{})},TD.vp[TD.n-1],TD.inc).P[fbUid]||tdPl(null));if(!TD.me.p)TD.me.p=[-1,-1,-1];TD.prepT=TD.n===0?30:TDPREP;banner(`第 ${TD.n+1} 波：佈陣時間`+(TD.n%5===4?'（王要來了！）':''),TD.n%5===4);tdUI()}
+function tdFight(){const r=TD.room;TD.S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);TD.ph='fight';TD.acc=0;TDFX=[];banner(`第 ${TD.n+1} 波開始！`);tdUI()}
+function tdWaveEnd(){const S=TD.S;if(S.end==='lose'){tdRec(S);TD.base=0;return tdOver(TD.n)}
+ tdRec(S);TD.base=S.base;TD.n++;
  if(TD.room.g&&TD.room.g[TD.n])tdFight();else tdPrep()}
 async function tdOver(wv){
  TD.ph='over';TD.wv=wv;TD.S=null;const r=TD.room,key=TD.rid+'-'+r.seed;let aw='';
@@ -1057,8 +1097,8 @@ async function tdCommit(){ // 房主：鎖定這一波的站位
  TD.busy=true;const n=TD.n;
  try{const{db,fs}=await fbInit(),ref=fs.doc(db,'rooms',TD.rid);
   await fs.runTransaction(db,async tx=>{const x=(await tx.get(ref)).data();if(!x||x.host!==fbUid||x.st!=='play'||(x.g&&x.g[n]))return;
-   const pos={};tdOrder(x).forEach(u=>{pos[u]=(x.pos&&x.pos[u])||[-1,-1,-1]});pos[fbUid]=TD.pos.slice();
-   tx.update(ref,{['g.'+n]:pos,['pos.'+fbUid]:TD.pos.slice()})})}catch(e){TD.msg='開始下一波失敗，重試中…'+tdErr(e)}
+   const pos={};tdOrder(x).forEach(u=>{pos[u]=(x.pos&&x.pos[u])||{}});if(TD.me)pos[fbUid]=tdClone(TD.me);
+   tx.update(ref,{['g.'+n]:pos,['pos.'+fbUid]:pos[fbUid]})})}catch(e){TD.msg='開始下一波失敗，重試中…'+tdErr(e)}
  setTimeout(()=>{TD.busy=false},1500)}
 async function tdTakeover(){ // 房主斷線太久：其他人接手當房主
  TD.busy=true;const n=TD.n,old=TD.room.host;
@@ -1066,25 +1106,30 @@ async function tdTakeover(){ // 房主斷線太久：其他人接手當房主
   await fs.runTransaction(db,async tx=>{const x=(await tx.get(ref)).data();if(!x||x.host!==old||(x.g&&x.g[n]))return;tx.update(ref,{host:fbUid})});
   banner('房主好像斷線了，由你接手當房主')}catch(e){}
  setTimeout(()=>{TD.busy=false},1500)}
-async function tdPushPos(){try{const{db,fs}=await fbInit();await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{['pos.'+fbUid]:TD.pos.slice()})}catch(e){}}
-async function tdReady(){try{const{db,fs}=await fbInit();TD.posT=0;await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{['pos.'+fbUid]:TD.pos.slice(),['rd.'+fbUid]:TD.n})}catch(e){tdMsg('送出失敗'+tdErr(e))}}
-async function tdStart(){try{const{db,fs}=await fbInit();await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{st:'play',seed:(Math.random()*2147483000|0)+1,g:{},rd:{}})}catch(e){tdMsg('開始失敗'+tdErr(e))}}
+async function tdPushPos(){try{const{db,fs}=await fbInit();await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{['pos.'+fbUid]:tdClone(TD.me)})}catch(e){}}
+async function tdReady(){try{const{db,fs}=await fbInit();TD.posT=0;await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{...(TD.me?{['pos.'+fbUid]:tdClone(TD.me)}:{}),['rd.'+fbUid]:TD.n})}catch(e){tdMsg('送出失敗'+tdErr(e))}}
+async function tdStart(){try{const{db,fs}=await fbInit();await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{st:'play',seed:(Math.random()*2147483000|0)+1,g:{},rd:{},pos:{}})}catch(e){tdMsg('開始失敗'+tdErr(e))}}
 async function tdLeave(){
  const r=TD.room,rid=TD.rid;tdLeaveLocal('');
  if(!r||r.st!=='lobby')return; // 遊戲中離開：你的怪物會留在場上繼續打
  try{const{db,fs}=await fbInit(),others=tdOrder(r).filter(u=>u!==fbUid),up={['pl.'+fbUid]:fs.deleteField()};
   if(r.host===fbUid){if(others.length)up.host=others[0];else up.st='over'}
   await fs.updateDoc(fs.doc(db,'rooms',rid),up)}catch(e){}}
-function tdLeaveLocal(m){if(TD.un)TD.un();Object.assign(TD,{un:null,ph:'none',rid:'',room:null,S:null,pos:null,sel:-1,msg:m||''});try{localStorage.removeItem('ets-td')}catch(e){}tdUI()}
-function tdEff(){const r=TD.room;if(!r)return[];return tdPlace(r,{...(r.pos||{}),[fbUid]:TD.pos||[-1,-1,-1]})}
+function tdLeaveLocal(m){if(TD.un)TD.un();Object.assign(TD,{un:null,ph:'none',rid:'',room:null,S:null,me:null,bt:'',sel:-1,msg:m||''});try{localStorage.removeItem('ets-td')}catch(e){}tdUI()}
+function tdE(){const r=TD.room;if(!r)return null;const raw={...(r.pos||{})};if(TD.me&&TD.ph==='prep')raw[fbUid]=TD.me;return tdEcon(r,TD.n,raw,TD.vp[TD.n-1],TD.inc)}
+function tdEff(){const E=tdE();return E?tdPlace(TD.room,E.P,E.tw):[]}
+function tdGold(){const E=tdE();return E?(E.gold[fbUid]||0):0}
+function tdAct(fn,ok){const back=tdClone(TD.me);fn(TD.me);const E=tdE();if((E.gold[fbUid]||0)<0){TD.me=back;return tdMsg('金幣不夠。')}TD.posT=.4;TD.msg=ok||'';tdUI()}
 function tdClick(x,y){
- if(TD.ph!=='prep')return;const i=TDSLOT.findIndex(q=>(q[0]-x)*(q[0]-x)+(q[1]-y)*(q[1]-y)<34*34);if(i<0)return;
- const at=tdEff().find(o=>o.sl===i);
- if(TD.sel<0){if(at&&at.u===fbUid){TD.sel=at.j;tdUI()}else tdMsg('先點下面你的怪物（或地圖上你的怪物），再點一個空格。');return}
+ if(TD.ph!=='prep'||!TD.me)return;const i=TDSLOT.findIndex(q=>(q[0]-x)*(q[0]-x)+(q[1]-y)*(q[1]-y)<34*34);if(i<0)return;
+ const E=tdE(),eff=tdPlace(TD.room,E.P,E.tw),at=eff.find(o=>o.sl===i),tw=E.tw.find(w=>w.sl===i);
+ if(TD.bt){if(at||tw)return tdMsg('塔要蓋在空格子上。');const t=TD.bt;TD.bt='';return tdAct(me=>{me.w[i]=t},'蓋好了'+TDTW[t].n+'！')}
+ if(TD.sel<0){if(at&&at.u===fbUid){TD.sel=at.j;tdUI()}else if(tw)tdMsg(TDTW[tw.t].n+'：'+TDTW[tw.t].d+'（'+TD.room.pl[tw.u].n+' 蓋的）');else tdMsg('先點下面你的怪物（或地圖上你的怪物），再點一個空格。');return}
+ if(tw)return tdMsg('那一格有塔了。');
  if(at&&at.u!==fbUid)return tdMsg('那一格是隊友的怪物。');
- const cur=tdEff().filter(o=>o.u===fbUid).map(o=>o.sl);TD.pos=cur.slice();
- const k=cur.indexOf(i);if(k>=0&&k!==TD.sel)TD.pos[k]=cur[TD.sel]; // 跟自己另一隻交換位置
- TD.pos[TD.sel]=i;TD.sel=-1;TD.posT=.4;TD.msg='';tdUI()}
+ const cur=eff.filter(o=>o.u===fbUid).map(o=>o.sl),P=cur.slice();
+ const k=cur.indexOf(i);if(k>=0&&k!==TD.sel)P[k]=cur[TD.sel]; // 跟自己另一隻交換位置
+ P[TD.sel]=i;TD.me.p=P;TD.sel=-1;TD.posT=.4;TD.msg='';tdUI()}
 cv.addEventListener('pointerdown',e=>{if(tab!=='td')return;const b=cv.getBoundingClientRect();tdClick((e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*H)});
 function tdFrame(dt){
  if(TD.ph==='none')return;
@@ -1096,9 +1141,10 @@ function tdFrame(dt){
  if(tab==='td'){t+=dt;TDFX.forEach(f=>{f.t+=dt});TDFX=TDFX.filter(f=>f.t<f.life);shake=Math.max(0,shake-dt);TD.hudT-=dt;if(TD.hudT<=0){TD.hudT=.2;tdHud()}}}
 function tdDrawMon(m,sel){
  cx.globalAlpha=.75;ell(m.x,m.y+3,28,9,TDCOL[m.oi]||'#fff');cx.globalAlpha=1;
- if(sel){cx.strokeStyle='#ffc93c';cx.lineWidth=3;cx.beginPath();cx.arc(m.x,m.y-14,32,0,Math.PI*2);cx.stroke();cx.strokeStyle='rgba(255,201,60,.35)';cx.beginPath();cx.arc(m.x,m.y,TDR,0,Math.PI*2);cx.stroke()}
+ if(sel){cx.strokeStyle='#ffc93c';cx.lineWidth=3;cx.beginPath();cx.arc(m.x,m.y-14,32,0,Math.PI*2);cx.stroke();cx.strokeStyle='rgba(255,201,60,.35)';cx.beginPath();cx.arc(m.x,m.y,m.rg||TDR,0,Math.PI*2);cx.stroke()}
  const h={id:m.id,x:m.x,slot:m.j,evo:m.evo,dead:false,hit:m.hit||0,acc:m.acc,inv:m.guard>0?1:0,sh:0,hp:1,max:1,el:m.el};
  cx.save();cx.translate(m.x,m.y);cx.scale(.55,.55);cx.translate(-m.x,-GY);drawHero(h);cx.restore();
+ if(m.up){cx.font='900 12px "Noto Sans TC",sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.7)';const st='★'+m.up;cx.strokeText(st,m.x+22,m.y+4);cx.fillStyle='#ffe15a';cx.fillText(st,m.x+22,m.y+4)}
  if(m.stun>0){cx.font='900 14px "Noto Sans TC",sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.7)';cx.strokeText('暈',m.x,m.y-50);cx.fillStyle='#8be36b';cx.fillText('暈',m.x,m.y-50)}}
 function tdRender(){
  const sc=cv.width/W;cx.setTransform(sc,0,0,sc,0,0);if(shake>0)cx.translate((Math.random()-.5)*shake*20,(Math.random()-.5)*shake*14);
@@ -1110,7 +1156,12 @@ function tdRender(){
  ell(bx,by+2,26,7,'rgba(0,0,0,.3)');cx.fillStyle=hp>6?'#9ae8ff':'#ff9a9a';cx.beginPath();cx.moveTo(bx,by-70);cx.lineTo(bx+20,by-30);cx.lineTo(bx,by);cx.lineTo(bx-20,by-30);cx.fill();
  cx.fillStyle='rgba(255,255,255,.55)';cx.beginPath();cx.moveTo(bx,by-70);cx.lineTo(bx+8,by-32);cx.lineTo(bx,by-4);cx.fill();
  cx.setLineDash([5,5]);cx.lineWidth=2;cx.strokeStyle='rgba(255,255,255,.4)';TDSLOT.forEach(q=>{cx.beginPath();cx.arc(q[0],q[1],24,0,Math.PI*2);cx.stroke()});cx.setLineDash([]);
- const list=TD.S?TD.S.ms:TD.ph==='prep'||TD.ph==='lobby'?tdEff().map(o=>({u:o.u,oi:o.oi,j:o.j,x:TDSLOT[o.sl][0],y:TDSLOT[o.sl][1],id:o.pf.kind,el:o.pf.el,acc:o.pf.acc,evo:o.pf.evo})):[];
+ const E=TD.S?TD.S.E:TD.ph==='prep'||TD.ph==='lobby'?tdE():null,tws=E?E.tw:[];
+ tws.forEach(w=>{const q=TDSLOT[w.sl],T=TDTW[w.t];cx.fillStyle=T.col;cx.globalAlpha=.08;cx.beginPath();cx.arc(q[0],q[1],T.R,0,Math.PI*2);cx.fill();cx.globalAlpha=1});
+ if(TD.bt){const T=TDTW[TD.bt];cx.strokeStyle=T.col;cx.lineWidth=3;TDSLOT.forEach((q,i)=>{if(!tws.some(w=>w.sl===i)){cx.beginPath();cx.arc(q[0],q[1],27,0,Math.PI*2);cx.stroke()}})}
+ tws.forEach(w=>{const q=TDSLOT[w.sl],T=TDTW[w.t];ell(q[0],q[1]+16,22,6,'rgba(0,0,0,.3)');cx.fillStyle=TDCOL[w.oi]||'#fff';cx.fillRect(q[0]-17,q[1]-4,34,20);cx.fillStyle=T.col;cx.beginPath();cx.moveTo(q[0],q[1]-34);cx.lineTo(q[0]+16,q[1]-4);cx.lineTo(q[0]-16,q[1]-4);cx.fill();
+  cx.font='900 15px "Noto Sans TC",sans-serif';cx.textAlign='center';cx.fillStyle='#222';cx.fillText(T.ch,q[0],q[1]+12)});
+ const list=TD.S?TD.S.ms:E?tdPlace(TD.room,E.P,E.tw).map(o=>({u:o.u,oi:o.oi,j:o.j,x:TDSLOT[o.sl][0],y:TDSLOT[o.sl][1],id:o.pf.kind,el:o.pf.el,acc:o.pf.acc,evo:o.pf.evo,...tdBuf(E,o.u,o.j,o.sl)})):[];
  [...list].sort((a,c)=>a.y-c.y).forEach(m=>tdDrawMon(m,TD.ph==='prep'&&m.u===fbUid&&m.j===TD.sel));
  if(TD.S)[...TD.S.en].sort((a,c)=>a.y-c.y).forEach(e=>{cx.save();cx.translate(e.x,e.y);cx.scale(.7,.7);cx.translate(-e.x,-e.y);drawSlime(e);cx.restore()});
  for(const f of TDFX){const p=f.t/f.life;cx.globalAlpha=1-p;
@@ -1122,10 +1173,27 @@ function tdRender(){
  cx.font='900 20px "Noto Sans TC",sans-serif';cx.textAlign='left';cx.lineWidth=5;cx.strokeStyle='rgba(0,0,0,.6)';
  const top=TD.ph==='none'?'連線塔防：在下面建立或加入房間':TD.ph==='lobby'?'等待開始…':`第 ${TD.n+1} 波　基地 ${hp}/${TDBASE}`+(TD.ph==='prep'?`　佈陣 ${Math.max(0,Math.ceil(TD.prepT))} 秒`:'');
  cx.strokeText(top,14,30);cx.fillStyle='#fff';cx.fillText(top,14,30)}
-function tdHud(){const el=$('tdInfo');if(!el)return;const r=TD.room;if(!r)return;
+function tdHud(){const el=$('tdInfo'),r=TD.room;if(!r)return;
  const us=tdOrder(r),rd=us.filter(u=>r.rd&&r.rd[u]>=TD.n).length;
- el.textContent=TD.ph==='prep'?`第 ${TD.n+1} 波・佈陣中：剩 ${Math.max(0,Math.ceil(TD.prepT))} 秒・已準備 ${rd}/${us.length}`+(TD.prepT<0?'（等房主開始…）':''):TD.ph==='fight'?`第 ${TD.n+1} 波・戰鬥中・敵人 ${TD.S?TD.S.en.length+TD.S.q.length:0} 隻`:'';
- const bh=$('tdBaseN');if(bh)bh.textContent=(TD.S?TD.S.base:TD.base)+' / '+TDBASE}
+ if(el)el.textContent=TD.ph==='prep'?`第 ${TD.n+1} 波・佈陣中：剩 ${Math.max(0,Math.ceil(TD.prepT))} 秒・已準備 ${rd}/${us.length}`+(TD.prepT<0?'（等房主開始…）':''):TD.ph==='fight'?`第 ${TD.n+1} 波・戰鬥中・敵人 ${TD.S?TD.S.en.length+TD.S.q.length:0} 隻`:'';
+ const bh=$('tdBaseN');if(bh)bh.textContent=(TD.S?TD.S.base:TD.base)+' / '+TDBASE;
+ const sk=$('tdSk');if(sk)sk.innerHTML=tdSkHTML();const st=$('tdSt');if(st)st.innerHTML=tdStHTML()}
+const TDSKD={big:'打血最多的',focus:'打血最多的・必暴擊',exec:'打殘血的・半血以下 ×2',aoe:'範圍內全體',blaze:'全體・無視防禦',steam:'全體＋暈 1 秒',root:'全體＋定身・打斷王蓄力',freeze:'全體＋冰凍・打斷王蓄力',slowAll:'全體＋減速',defDown:'敵人受傷 +30%',stunOne:'打最前面＋暈',slowOne:'打最前面＋減速',bash:'打最前面＋自己護盾',selfShield:'自己護盾（擋王重擊）',teamShield:'全隊護盾（擋王重擊）',inv:'全隊無敵（擋王重擊）',haste:'全隊加速',healAll:'基地 +1 血（每波一次）',spring:'基地 +1 血（每波一次）'};
+function tdSkHTML(){const r=TD.room;if(!r)return'';const us=tdOrder(r);
+ let L;if(TD.ph==='fight'&&TD.S)L=TD.S.ms.map(m=>({u:m.u,oi:m.oi,name:m.name,up:m.up,stun:m.stun,sk:[m.auto[1],...m.sp].map(s=>({n:s.n,k:s.k,cd:s.cd,t:s.t}))}));
+ else{const E=tdE();if(!E)return'';L=tdPlace(r,E.P,E.tw).map(o=>{const p=o.pf,sp=p.spd||100;return{u:o.u,oi:o.oi,name:p.name,up:(E.P[o.u]&&E.P[o.u].u[o.j])||0,sk:[{...p.core,cd:p.core.cd*100/sp},...(p.sp||[])]}})}
+ const live=TD.ph==='fight';
+ return L.map(m=>'<div style="--c:'+TDCOL[m.oi]+'"><b>'+escH(m.name)+'</b>'+(m.up?' <span class="tdst">★'+m.up+'</span>':'')+' <small>'+escH(r.pl[m.u].n)+(m.u===fbUid?'（你）':'')+'</small>'+(m.stun>0?' 😵':'')+'<br>'+
+  m.sk.map(s=>{const rd=live&&s.t<=0.25;return'<span class="tdchip'+(rd?' rd':'')+'">'+escH(s.n)+' <small>'+(live?(s.t>0.25?s.t.toFixed(1)+' 秒':'就緒'):escH(TDSKD[s.k]||'打最前面的')+'・'+s.cd.toFixed(1)+' 秒')+'</small></span>'}).join('')+'</div>').join('')}
+function tdStHTML(){const r=TD.room;if(!r)return'';const us=tdOrder(r),live=TD.ph==='fight'&&TD.S;
+ const cur=live?TD.S.ms:(TD.last?TD.last.ms:[]),cas=live?TD.S.as:(TD.last?TD.last.as:{}),T=TD.tot,ov=TD.ph==='over';
+ const tot=u=>{const o={...(T[u]||{d:0,h:0,s:0,a:0})};if(live){cur.forEach(m=>{if(m.u===u){o.d+=m.dmg;o.h+=m.heal;o.s+=m.sup}});o.a+=cas[u]||0}return o};
+ const wv=u=>cur.filter(m=>m.u===u).reduce((a,m)=>a+m.dmg,0);
+ let h='<table class="lbt"><tr><th>玩家</th>'+(ov?'':'<th>'+(live?'本波':'上一波')+'傷害</th>')+'<th>累計傷害</th><th>治癒</th><th>輔助</th><th>塔加成</th></tr>'+
+  us.map((u,i)=>{const o=tot(u);return'<tr><td style="color:'+TDCOL[i]+'"><b>'+escH(r.pl[u].n)+'</b></td>'+(ov?'':'<td>'+wv(u)+'</td>')+'<td>'+o.d+'</td><td>'+o.h+'</td><td>'+o.s+'</td><td>'+o.a+'</td></tr>'}).join('')+'</table>';
+ if(cur.length&&!ov)h+='<details'+(TD.stOpen?' open':'')+' ontoggle="TD.stOpen=this.open"><summary>每隻怪（'+(live?'本波':'上一波')+'）</summary><table class="lbt"><tr><th>怪物</th><th>傷害</th><th>治癒</th><th>輔助</th></tr>'+
+  cur.slice().sort((a,c)=>c.dmg-a.dmg).map(m=>'<tr><td style="border-left:5px solid '+TDCOL[m.oi]+'">'+escH(m.name)+'</td><td>'+m.dmg+'</td><td>'+m.heal+'</td><td>'+m.sup+'</td></tr>').join('')+'</table></details>';
+ return h+'<p class="hint">治癒：幫基地回的血。輔助：放護盾、加速、控場、減防的次數。塔加成：你的戰鼓塔幫大家多打的傷害。</p>'}
 function tdCoopTable(){if(!TD.coop)return'<p class="hint">讀取中…</p>';if(TD.coopErr)return'<p class="hint">'+TD.coopErr+'</p>';
  return TD.coop.length?'<table class="lbt"><tr><th>名次</th><th>隊員</th><th>波數</th><th>人數</th><th>日期</th></tr>'+TD.coop.map((r,i)=>'<tr><td>'+(['🥇','🥈','🥉'][i]||i+1)+'</td><td>'+escH(r.names)+'</td><td>'+escH(r.wv)+' 波</td><td>'+escH(r.n)+' 人</td><td>'+escH(r.d)+'</td></tr>').join('')+'</table>':'<p class="hint">還沒有紀錄，第一隊上榜吧！</p>'}
 function tdUI(){
@@ -1142,14 +1210,20 @@ function tdUI(){
  else if(ph==='lobby'){const link=location.origin+location.pathname+'#td-'+TD.rid;
   h='<div class="stinfo"><div>房號</div><div class="tdcode">'+escH(TD.rid)+'</div><div class="tdbar"><button id="tdCopyB">複製邀請連結</button><small class="hint">'+escH(link)+'</small></div></div>'+plist()+
    '<div class="tdbar">'+(host?'<button class="go" id="tdStartB">▶ 開始（'+us.length+' 人）</button>':'<span>等房主按開始…</span>')+'<button id="tdLeaveB">離開房間</button></div><p class="hint">最多 3 人。1 個人也能開始。</p>'+msg}
- else if(ph==='prep'||ph==='fight'){const mine=tdEff().filter(o=>o.u===fbUid),rdMe=r.rd&&r.rd[fbUid]>=TD.n;
+ else if(ph==='prep'||ph==='fight'){const E=TD.S&&ph==='fight'?TD.S.E:tdE(),mine=tdPlace(r,E.P,E.tw).filter(o=>o.u===fbUid),rdMe=r.rd&&r.rd[fbUid]>=TD.n,g=E.gold[fbUid]||0,oth=us.filter(u=>u!==fbUid);
+  const nm=u=>'<b style="color:'+TDCOL[us.indexOf(u)]+'">'+escH(r.pl[u].n)+'</b>';
   h='<div class="tdbar"><span class="tdbig">基地 ❤ <span id="tdBaseN"></span></span><span id="tdInfo"></span></div>'+
-   (ph==='prep'?'<div class="tdme">'+mine.map(o=>'<button data-j="'+o.j+'" class="'+(TD.sel===o.j?'on':'')+'">'+escH(o.pf.name)+'<small>（第 '+(o.sl+1)+' 格）</small></button>').join('')+'</div><p class="hint">點你的怪物（或地圖上你那隻），再點一個空格就能移動；點自己另一隻的格子會互換。黃色圈是攻擊範圍。</p>'+
+   '<div class="tdbar tdgold"><span class="tdbig">💰 '+g+'</span><span>你的金幣</span>'+oth.map(u=>'<span>'+nm(u)+' 💰'+(E.gold[u]||0)+'</span>').join('')+'</div>'+
+   (ph==='prep'?'<div class="tdme">'+mine.map(o=>{const l=E.P[fbUid].u[o.j]||0,c=TDUPC[l];return'<div class="tdmon"><button data-j="'+o.j+'" class="'+(TD.sel===o.j?'on':'')+'">'+escH(o.pf.name)+(l?' ★'+l:'')+'<small>（第 '+(o.sl+1)+' 格）</small></button>'+(c?'<button data-up="'+o.j+'" '+(g<c?'disabled':'')+'>⬆ 升到 ★'+(l+1)+'（'+c+' 金）</button>':'<small>★ 滿級</small>')+'</div>'}).join('')+'</div>'+
+    '<p class="hint">點你的怪物（或地圖上你那隻），再點一個空格就能移動。升級：攻擊 +15%、範圍 +4%（只在這場有效）。</p>'+
+    '<div class="tdbar">'+Object.keys(TDTW).map(t=>{const T=TDTW[t];return'<button data-tw="'+t+'" class="'+(TD.bt===t?'on':'')+'" '+(g<T.c&&TD.bt!==t?'disabled':'')+' style="border-bottom:4px solid '+T.col+'">'+T.ch+' '+T.n+'（'+T.c+' 金）</button>'}).join('')+'</div>'+
+    '<p class="hint">'+(TD.bt?'<b>點地圖上發亮的空格蓋'+TDTW[TD.bt].n+'</b>（再按一次按鈕取消）':Object.keys(TDTW).map(t=>TDTW[t].n+'：'+TDTW[t].d).join('；')+'。蓋在隊友的怪旁邊就能幫到他。')+'</p>'+
+    (oth.length?'<div class="tdbar">'+oth.map(u=>'<button data-gv="'+u+'" '+(g<TDGIFT?'disabled':'')+'>🎁 送 '+TDGIFT+' 金給 '+escH(r.pl[u].n)+'</button>').join('')+'</div>':'')+
     '<div class="tdbar"><button class="go" id="tdReadyB" '+(rdMe?'disabled':'')+'>'+(rdMe?'✅ 已準備':'準備好了')+'</button></div>'
     :'<div class="tdbar"><button id="tdSpdB">觀看速度 '+TD.spd+'x</button></div>')+
-   plist()+(TD.last?'<details><summary>上一波的傷害</summary>'+TD.last.slice().sort((a,c)=>c.dmg-a.dmg).map(m=>'<div style="border-left:5px solid '+TDCOL[m.oi]+';padding-left:6px">'+escH(m.name)+'：'+m.dmg+'</div>').join('')+'</details>':'')+
+   '<h3>✨ 全隊技能</h3><div id="tdSk" class="tdsk"></div><h3>📊 傷害／治癒表</h3><div id="tdSt"></div>'+plist()+
    msg+'<div class="tdbar"><button id="tdLeaveB">離開（怪物會留在場上）</button></div>'}
- else if(ph==='over')h='<div class="stinfo"><div class="tdbig">撐過 '+TD.wv+' 波！</div><p>'+escH(TD.rw)+'</p></div>'+plist()+msg+
+ else if(ph==='over')h='<div class="stinfo"><div class="tdbig">撐過 '+TD.wv+' 波！</div><p>'+escH(TD.rw)+'</p></div><h3>📊 全場統計</h3><div id="tdSt"></div>'+plist()+msg+
    '<div class="tdbar"><button class="go" id="tdAgainB">離開，回到大廳</button></div><h3>🤝 合作排行榜（前 20 隊）</h3>'+tdCoopTable();
  v.innerHTML=h;
  const B=(id,fn)=>{const b=$(id);if(b)b.onclick=fn};
@@ -1159,7 +1233,10 @@ function tdUI(){
  B('tdLeaveB',tdLeave);B('tdStartB',tdStart);B('tdReadyB',tdReady);B('tdAgainB',()=>{tdLeaveLocal('');tdCoopLoad()});
  B('tdSpdB',()=>{TD.spd=TD.spd%3+1;tdUI()});
  B('tdCopyB',()=>{const l=location.origin+location.pathname+'#td-'+TD.rid;navigator.clipboard.writeText(l).then(()=>tdMsg('已複製邀請連結，貼給朋友就能加入。'),()=>tdMsg('複製失敗，請手動選取上面的連結。'))});
- v.querySelectorAll('.tdme button').forEach(b=>b.onclick=()=>{TD.sel=+b.dataset.j;tdUI()});
+ v.querySelectorAll('.tdme button[data-j]').forEach(b=>b.onclick=()=>{TD.sel=+b.dataset.j;TD.bt='';tdUI()});
+ v.querySelectorAll('button[data-up]').forEach(b=>b.onclick=()=>{const j=+b.dataset.up;tdAct(me=>{me.u[j]=(me.u[j]||0)+1},'升級了！')});
+ v.querySelectorAll('button[data-tw]').forEach(b=>b.onclick=()=>{const t=b.dataset.tw;TD.bt=TD.bt===t?'':t;TD.sel=-1;TD.msg='';tdUI()});
+ v.querySelectorAll('button[data-gv]').forEach(b=>b.onclick=()=>{const u=b.dataset.gv;tdAct(me=>{me.gv[u]=(me.gv[u]||0)+TDGIFT},'已送 '+TDGIFT+' 金給 '+((r&&r.pl[u]&&r.pl[u].n)||'隊友')+'！')});
  tdHud()}
 
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*d/2)}
