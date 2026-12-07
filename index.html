@@ -26,13 +26,15 @@ h1{font-size:clamp(22px,4vw,32px);line-height:1.1;margin:4px 0 2px;font-weight:9
 .lo{display:grid;gap:6px}.lorow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}.lorow b{min-width:4.5em}
 .lorow button{min-height:40px;padding:6px 10px;font-size:13px;display:grid;text-align:left;flex:1 1 150px;line-height:1.35}
 .lorow button small{font-size:11px;font-weight:500;opacity:.85}.lorow{align-items:stretch}.lorow b{align-self:center}
-.sk{display:grid;grid-template-columns:auto 1fr auto;column-gap:6px;align-items:baseline;padding:3px 0;border-top:1px dashed var(--line);font-size:12px;line-height:1.3;text-align:left}
-.sk i{font-style:normal;font-size:10px;font-weight:700;color:var(--mute);min-width:2.2em}.sk .sn{font-weight:700}.sk .sc{font-size:10px;color:var(--mute);font-weight:500}
-.sk .sv{grid-column:2/4;font-size:11px;color:var(--mute);font-weight:500}.sk .sv b{color:var(--ink)}
+.sk{display:grid;grid-template-columns:auto 1fr auto;column-gap:6px;align-items:center;padding:4px 0;border-top:1px dashed var(--line);font-size:12px;line-height:1.3;text-align:left}
+.sk i{font-style:normal;font-size:11px;font-weight:900;color:#33434c;background:#e3ebf0;border-radius:6px;padding:1px 4px;min-width:2.7em;text-align:center;align-self:center;line-height:1.25}.sk i small{display:block;font-size:9px;font-weight:700;opacity:.8}
+.sk.core i{background:#33434c;color:#fff}.sk.nm i{background:transparent;box-shadow:inset 0 0 0 1px #c9d4da;color:var(--mute)}.sk i:empty{display:none}
+.un .ub{display:inline-block;font-size:10px;font-weight:900;background:#e3ebf0;color:#33434c;border-radius:5px;padding:0 4px;margin:0 2px 0 4px}.sk .sn{font-weight:700}.sk .sc{font-size:10px;color:var(--mute);font-weight:500}
+.sk i{grid-row:span 2}.sk .sv{grid-column:2/4;font-size:11px;color:var(--mute);font-weight:500}.sk .sv b{color:var(--ink)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px;vertical-align:1px}
 .sv2{display:none;grid-column:2/4;font-size:11px;color:var(--mute)}
-body.simple .sk .sv,body.simple .rc .sk.nm,body.simple .rc .un,body.simple .dt,body.simple .sk:not(.core) i{display:none}body.simple .sk .sv2{display:block}
-body.simple .rc .sk{grid-template-columns:auto 1fr auto}body.simple .rc .sk:not(.core) .sn{grid-column:1/3}body.simple .rc .sk:not(.core) .sv2{grid-column:1/4}body.simple .rc .sk.core .sv2{grid-column:2/4}
+body.simple .sk .sv,body.simple .rc .sk.nm,body.simple .rc .un,body.simple .dt{display:none}body.simple .sk .sv2{display:block}
+
 .legend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--mute);margin:4px 2px 8px}.legend[hidden]{display:none}.bflt{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0}.bflt b{font-size:13px;min-width:2.5em}.bflt button{min-height:0;padding:4px 10px;font-size:13px}.bflt button.on{background:#ffc93c;border-color:#e0a800}.bflt small{color:var(--mute);margin-left:4px}.bflt .chip{width:20px;height:20px;font-size:12px}.legend button{margin-left:auto;min-height:0;padding:4px 10px;font-size:12px}
 .skh{font-size:10px;font-weight:700;color:var(--mute);margin-top:6px;letter-spacing:1px}
 .lorow .lb .sk{border:0;padding:0}.lorow .lb .sk i{display:none}.lorow .lb .sk{grid-template-columns:1fr auto}.lorow .lb .sk .sv{grid-column:1/3}
@@ -199,7 +201,7 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
 <body>
 <div class="wrap">
 <h1>元素馴獸師（試玩）</h1>
-<p class="sub">每隻怪有 6 個部位，本命部位固定，另外隨機 3 個部位「覺醒」變成招式。打關卡拿融合石和新怪物，到「背包・融合」把不要的怪的招式<b>傳承</b>給主力。</p>
+<p class="sub">每隻怪有 6 個部位：1 個<b>固定</b>部位（固定招，自動放），另外隨機 3 個部位「覺醒」變成招式。打關卡拿融合石和新怪物，到「背包・融合」把不要的怪的招式<b>傳承</b>給主力。</p>
 <div class="tabs"><button id="tabB" class="on">戰鬥</button><button id="tabF">背包・融合</button><button id="tabP">PvP</button><button id="tabG">抽獎</button><button id="tabT">塔防</button><button id="tabR">排行榜</button></div>
 <div id="legend" class="legend"><span>🎯單體</span><span>💥全體</span><span>🛡護盾</span><span>💚補血</span><span>😵暈</span><span>🐢變慢</span><span>❄冰凍</span><span>🔻破防</span><span>⚡加速</span><button id="detB"></button></div>
 <div id="fuseV" hidden></div><div id="gachaV" hidden></div><div id="rankV" hidden></div><div id="tdV" hidden><div id="tdStage"></div><div id="tdBody"></div></div><div id="pvpV" hidden><div id="pvStage" hidden></div><div id="pvBody"></div></div>
@@ -211,7 +213,7 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
 <details class="howto"><summary>📘 怎麼玩</summary>
 <details open><summary>🎮 先看這裡：遊戲流程</summary><ol>
 <li><b>排隊伍</b>：在「戰鬥」頁選 3 隻怪，排成後排／中排／前排。敵人會先打<b>前排</b>，所以耐打的放前面。</li>
-<li><b>打關卡</b>：普攻和本命技會自動放；每隻怪帶 2 招特殊技，下面的按鈕轉完一圈發亮就能按。</li>
+<li><b>打關卡</b>：普攻和固定招會自動放；每隻怪帶 2 招特殊技，下面的按鈕轉完一圈發亮就能按。</li>
 <li><b>拿獎勵</b>：過關拿 💎鑽石、融合石、新怪物和經驗。</li>
 <li><b>變強</b>：升級、進化，或用「傳承」把別隻怪的好招給主力。</li>
 <li><b>挑戰</b>：無盡試煉、PvP、和朋友一起玩塔防，衝排行榜。</li>
@@ -223,7 +225,7 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
 <li><b>王</b>每隔一陣子會蓄力全體重擊：看到紅字警告，就開全隊護盾、無敵，或用定身／冰凍招<b>打斷</b>。王血量剩一半會<b>換屬性</b>。</li>
 </ul></details>
 <details><summary>🐾 怪物和技能</summary><ul>
-<li>每隻怪有 6 個部位（頭飾、眼、嘴、背、尾巴、手腳）。<b>本命部位</b>固定（自動放的本命技），另外 3 個部位<b>覺醒</b>變成特殊技。</li>
+<li>每隻怪有 6 個部位（頭飾、眼、嘴、背、尾巴、手腳）。<b>固定部位</b>每隻怪天生就有、不能換（自動放的固定招），另外 3 個部位<b>覺醒</b>變成特殊技。</li>
 <li>特殊技有稀有度（名字旁的小圓點）：<b style="color:#8a949a">普通</b>、<b style="color:#3a86ff">稀有</b>、<b style="color:#8a4fff">史詩</b>、<b style="color:#e0a800">傳說</b>。怪物本身沒有稀有度。</li>
 <li>能力值：<b>攻</b>＝技能傷害、<b>防</b>＝少受傷害、<b>速</b>＝自動技能放得快、<b>暴</b>＝打出 1.5 倍傷害的機率。</li>
 <li>技能圖示：🎯單體 💥全體 🛡護盾 💚補血 😵暈 🐢變慢 ❄冰凍 🔻破防 ⚡加速。想看實際數字，按上面的「📖 看詳細數值」。</li>
@@ -238,10 +240,10 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
  <li>從素材的招式挑 1 招，放到主角<b>同一個部位</b>；如果那個部位主角還沒覺醒，就選要拿掉主角哪一招。</li>
  <li>看「傳承後長這樣」的預覽，確定了再按傳承（用 1 顆融合石）。</li></ol>
  <div class="pgw"><div class="pgt"><b>例 1：主角同一個部位已經有招 → 直接換，不用選</b><br>素材的招「雷爪」在<b>尾巴</b>，主角的尾巴本來有「甩尾」</div>
- <div class="pg"><div class="pc core"><small>頭飾</small><b>本命 🔒</b></div><div class="pc un"><small>眼</small><b>沒覺醒</b></div><div class="pc aw"><small>嘴</small><b>咬擊</b><i>保留</i></div><div class="pc aw"><small>背</small><b>暖毛</b><i>保留</i></div><div class="pc tgt"><small>尾巴</small><b>甩尾 → 雷爪</b><i>⬇ 新招放這裡</i></div><div class="pc un"><small>手腳</small><b>沒覺醒</b></div></div></div>
+ <div class="pg"><div class="pc core"><small>頭飾</small><b>固定 🔒</b></div><div class="pc un"><small>眼</small><b>沒覺醒</b></div><div class="pc aw"><small>嘴</small><b>咬擊</b><i>保留</i></div><div class="pc aw"><small>背</small><b>暖毛</b><i>保留</i></div><div class="pc tgt"><small>尾巴</small><b>甩尾 → 雷爪</b><i>⬇ 新招放這裡</i></div><div class="pc un"><small>手腳</small><b>沒覺醒</b></div></div></div>
  <div class="pgw"><div class="pgt"><b>例 2：主角同一個部位是空的 → 放進去會多一招，要選一招拿掉</b><br>素材的招「凝視」在<b>眼</b>，主角的眼沒覺醒；每隻怪最多 3 招，你選拿掉「暖毛」</div>
- <div class="pg"><div class="pc core"><small>頭飾</small><b>本命 🔒</b></div><div class="pc tgt"><small>眼</small><b>沒覺醒 → 凝視</b><i>⬇ 新招放這裡</i></div><div class="pc aw"><small>嘴</small><b>咬擊</b><i>保留</i></div><div class="pc drop"><small>背</small><b>暖毛 → 沒覺醒</b><i>✖ 被拿掉</i></div><div class="pc aw"><small>尾巴</small><b>甩尾</b><i>保留</i></div><div class="pc un"><small>手腳</small><b>沒覺醒</b></div></div></div>
- <div class="pgl"><span class="pc core">本命（不能換）</span><span class="pc aw">有招</span><span class="pc un">沒覺醒</span><span class="pc tgt">新招放這裡</span><span class="pc drop">被拿掉</span></div>
+ <div class="pg"><div class="pc core"><small>頭飾</small><b>固定 🔒</b></div><div class="pc tgt"><small>眼</small><b>沒覺醒 → 凝視</b><i>⬇ 新招放這裡</i></div><div class="pc aw"><small>嘴</small><b>咬擊</b><i>保留</i></div><div class="pc drop"><small>背</small><b>暖毛 → 沒覺醒</b><i>✖ 被拿掉</i></div><div class="pc aw"><small>尾巴</small><b>甩尾</b><i>保留</i></div><div class="pc un"><small>手腳</small><b>沒覺醒</b></div></div></div>
+ <div class="pgl"><span class="pc core">固定（不能換）</span><span class="pc aw">有招</span><span class="pc un">沒覺醒</span><span class="pc tgt">新招放這裡</span><span class="pc drop">被拿掉</span></div>
  主角的等級、進化都保留，每次數值 +5%，最多傳承 3 次。10% 機率傳過來的招升一級稀有度；素材屬性不同時，30% 機率得到<b>副屬性</b>。</li>
 <li><b>分解</b>：不要的怪分解成碎片，10 碎片自動換 1 顆融合石。隊伍裡的 3 隻不能分解。</li>
 </ul></details>
@@ -548,7 +550,7 @@ function inhApply(m,d,p,drop,luck){ // 直接改 m；luck=true 才擲幸運和�
 function inhGrid(m,d,p,drop){ // 主角 6 個部位圖：新招放哪、哪招被拿掉
  const was=m.awake.includes(p),cp=DEF[m.kind].core.pos;
  const cell=q=>{const nm=posName(m.kind,q);
-  if(q===cp)return`<div class="pc core"><small>${nm}</small><b>本命 🔒</b><i>${DEF[m.kind].core.n}</i></div>`;
+  if(q===cp)return`<div class="pc core"><small>${nm}</small><b>固定 🔒</b><i>${DEF[m.kind].core.n}</i></div>`;
   if(q===p)return`<div class="pc tgt"><small>${nm}</small><b>${was?m.parts[q].n:'沒覺醒'} → ${d.parts[p].n}</b><i>⬇ 新招放這裡</i></div>`;
   if(drop&&q===drop&&!was)return`<div class="pc drop"><small>${nm}</small><b>${m.parts[q].n} → 沒覺醒</b><i>✖ 被拿掉</i></div>`;
   if(m.awake.includes(q))return`<div class="pc aw"><small>${nm}</small><b>${m.parts[q].n}</b><i>保留</i></div>`;
@@ -557,7 +559,7 @@ function inhGrid(m,d,p,drop){ // 主角 6 個部位圖：新招放哪、哪招�
   :`主角的「${posName(m.kind,p)}」<b>還沒覺醒</b>（空的），新招放進去會多一招。但每隻怪最多 ${m.awake.length} 招，所以要<b>拿掉一招</b>：${drop?'你選了拿掉「'+m.parts[drop].n+'」。':'請在下面選 👇'}`;
  return`<div class="pgw"><div class="pgt">📍 素材 <b>${d.name}</b> 的「${d.parts[p].n}」在<b>${posName(d.kind,p)}</b> → 一定放到主角 <b>${m.name}</b> 的<b>${posName(m.kind,p)}</b></div>
  <div class="pg">${POSK.map(cell).join('')}</div>
- <div class="pgl"><span class="pc core">本命（不能換）</span><span class="pc aw">有招</span><span class="pc un">沒覺醒</span><span class="pc tgt">新招放這裡</span><span class="pc drop">被拿掉</span></div>
+ <div class="pgl"><span class="pc core">固定（不能換）</span><span class="pc aw">有招</span><span class="pc un">沒覺醒</span><span class="pc tgt">新招放這裡</span><span class="pc drop">被拿掉</span></div>
  <p class="pgm">${msg}</p></div>`}
 function inherit(m,d,p,drop){
  const r=inhApply(m,d,p,drop,true);box=box.filter(y=>y!==d);
@@ -591,9 +593,9 @@ const skRow=(lb,s,atk,spd,c)=>`<div class="sk ${c||''}"><i>${lb}</i><span class=
 const SKT={hit:'🎯單體',big:'🎯打最多血',aoe:'💥全體',blaze:'💥全體・穿防',focus:'🎯必暴擊',exec:'🎯斬殺殘血',selfShield:'🛡自己',teamShield:'🛡全隊',healSelf:'💚自己',healAll:'💚全隊',healLow:'💚殘血隊友',spring:'💚全隊＋🛡',stunOne:'🎯單體＋😵',root:'💥全體＋😵',steam:'💥全體＋😵',freeze:'💥全體＋❄',slowOne:'🎯單體＋🐢',slowAll:'💥全體＋🐢',defDown:'🔻全體破防',haste:'⚡全隊加速',inv:'✨全隊無敵',bash:'🎯單體＋🛡自己'};
 const skTxt=s=>`${s.n}${rtag(s.r)}<span class="tt">${s.tag}</span>${s.mut?'<span class="tg" style="background:#e0447a">突變</span>':''}`;
 function card(x,cls,attr){const s=stats(x),d=DEF[x.kind];return`<button class="rc ${cls||''}" ${attr||''}><div class="hn"><span class="chip c-${x.el}">${EL[x.el].n}</span>${x.name}${x.acc?`<span class="chip c-${x.acc}" style="width:18px;height:18px;font-size:11px" title="副屬性">${EL[x.acc].n}</span>`:''}</div><div class="pos">${d.role}<span class="dt">・${genTxt(x)}</span></div>${lvLine(x)}${statLine(s)}
- <div class="skh">自動</div>${skRow('普攻',{n:d.nm.n,k:'hit',p:d.nm.p,cd:1.3},s.atk,s.spd,'nm')}${skRow('本命',d.core,s.atk,s.spd,'core')}
+ <div class="skh">自動放</div>${skRow('普攻',{n:d.nm.n,k:'hit',p:d.nm.p,cd:1.3},s.atk,s.spd,'nm')}${skRow(`固定<small>${posName(x.kind,d.core.pos)}</small>`,d.core,s.atk,s.spd,'core')}
  <div class="skh">手按<span class="dt">（選 2 招上場）</span></div>${x.awake.map(p=>skRow(posName(x.kind,p),x.parts[p],s.atk,s.spd)).join('')}
- <div class="un">沒覺醒：${slots(x.kind).filter(p=>!x.awake.includes(p)).map(p=>x.parts[p].part).join('、')}</div>${d.weak?`<div class="weak">缺點：${d.weak}</div>`:''}</button>`}
+ <div class="un">沒覺醒：${slots(x.kind).filter(p=>!x.awake.includes(p)).map(p=>`<span class="ub">${posName(x.kind,p)}</span>${x.parts[p].part}`).join(' ')}</div>${d.weak?`<div class="weak">缺點：${d.weak}</div>`:''}</button>`}
 
 function showTab(tb){
  tab=tb;$('tabB').classList.toggle('on',tb==='battle');$('tabF').classList.toggle('on',tb==='fuse');$('tabP').classList.toggle('on',tb==='pvp');$('tabG').classList.toggle('on',tb==='gacha');$('tabR').classList.toggle('on',tb==='rank');$('tabT').classList.toggle('on',tb==='td');
@@ -636,7 +638,7 @@ function fuseUI(){
  else if(!d)info=`主角：<b>${m.name}</b>（已傳承 ${m.gen||0}/${MAXGEN} 次）。<br>再選一隻<b>素材</b>，任何種族、屬性都可以。`;
  else{const cp=DEF[m.kind].core.pos;
   info=`<b>${m.name}</b> ← 從 <b>${d.name}</b> 挑 1 招（素材會消失）`;
-  pickH='<div class="ipk"><div class="skh">① 要哪一招？</div>'+d.awake.map(p=>{const s0=d.parts[p],ok=inhOK(m,d,p);return`<button data-pk="${p}" class="${fPick===p?'on':''}" ${ok?'':'disabled'}>${skRow(posName(d.kind,p),s0,stats(m).atk,stats(m).spd)}${ok?'':'<small>主角這個位置是本命，不能換</small>'}</button>`}).join('')+'</div>';
+  pickH='<div class="ipk"><div class="skh">① 要哪一招？</div>'+d.awake.map(p=>{const s0=d.parts[p],ok=inhOK(m,d,p);return`<button data-pk="${p}" class="${fPick===p?'on':''}" ${ok?'':'disabled'}>${skRow(posName(d.kind,p),s0,stats(m).atk,stats(m).spd)}${ok?'':'<small>主角這個部位是固定部位，不能換</small>'}</button>`}).join('')+'</div>';
   if(fPick){const was=m.awake.includes(fPick);if(was)fDrop=fPick;
    pickH+=inhGrid(m,d,fPick,was?'':fDrop)+'<div class="ipk"><div class="skh">② '+(was?'會被換掉的招（同一個部位，不用選）':'主角這個部位是空的，要拿掉哪一招？')+'</div>'+(was?`<button class="on" disabled>${skRow(posName(m.kind,fPick),m.parts[fPick],stats(m).atk,stats(m).spd)}</button>`:
     m.awake.map(p=>`<button data-dr="${p}" class="${fDrop===p?'on':''}">${skRow(posName(m.kind,p),m.parts[p],stats(m).atk,stats(m).spd)}</button>`).join(''))+'</div>';
@@ -709,8 +711,8 @@ function start(){
 
 function buildTeam(){
  team.className='team';
- team.innerHTML=heroes.map((h,i)=>`<div class="hp" id="hp${i}"><div class="hn"><span class="chip c-${h.el}">${EL[h.el].n}</span>${h.name}<span class="rar" style="background:${h.evo?'#e0447a':'#5a6e67'}">Lv ${h.lv}${h.evo?'★':''}・${h.gen} 代</span></div><div class="pos">${POS[h.slot]}・${h.role}</div><div class="bar"><b></b><i></i></div><div class="nums"><span class="hpn"></span><span class="shn"></span></div>${statLine(h)}<div class="auto">自動：${h.auto.map(s=>s.core?`<b>${s.n}</b>(本命)`:s.n).join('、')}</div><div class="sk">${h.sp.map((s,j)=>`<button class="btn" data-h="${i}" data-k="${j}" style="--el:${h.el==='light'?'#c9952a':EL[h.el].c}"><span>${s.n}${rtag(s.r)}</span><small>${s.d}</small></button>`).join('')}</div></div>`).join('')+
- `<details style="grid-column:1/-1;margin-top:4px"><summary>這場的技能說明</summary><div class="bsk">${heroes.map(h=>`<div><b>${h.name}</b>${[...h.auto.map(s=>({s,m:s.core?'本命':'普攻'})),...h.sp.map(s=>({s,m:'手按'}))].map(({s,m})=>skRow(m,{...s,cd:s.r?s.cd:s.cd*h.spd/100},h.atk,h.spd)).join('')}</div>`).join('')}</div></details>`+
+ team.innerHTML=heroes.map((h,i)=>`<div class="hp" id="hp${i}"><div class="hn"><span class="chip c-${h.el}">${EL[h.el].n}</span>${h.name}<span class="rar" style="background:${h.evo?'#e0447a':'#5a6e67'}">Lv ${h.lv}${h.evo?'★':''}・${h.gen} 代</span></div><div class="pos">${POS[h.slot]}・${h.role}</div><div class="bar"><b></b><i></i></div><div class="nums"><span class="hpn"></span><span class="shn"></span></div>${statLine(h)}<div class="auto">自動：${h.auto.map(s=>s.core?`<b>${s.n}</b>(固定)`:s.n).join('、')}</div><div class="sk">${h.sp.map((s,j)=>`<button class="btn" data-h="${i}" data-k="${j}" style="--el:${h.el==='light'?'#c9952a':EL[h.el].c}"><span>${s.n}${rtag(s.r)}</span><small>${s.d}</small></button>`).join('')}</div></div>`).join('')+
+ `<details style="grid-column:1/-1;margin-top:4px"><summary>這場的技能說明</summary><div class="bsk">${heroes.map(h=>`<div><b>${h.name}</b>${[...h.auto.map(s=>({s,m:s.core?'固定':'普攻'})),...h.sp.map(s=>({s,m:'手按'}))].map(({s,m})=>skRow(m,{...s,cd:s.r?s.cd:s.cd*h.spd/100},h.atk,h.spd)).join('')}</div>`).join('')}</div></details>`+
  `<details id="dmD" style="grid-column:1/-1;margin-top:4px"><summary>傷害表（打的時候也會更新）</summary><div id="dmT">${dmgTable(heroes,false)}</div></details>`;
  refs=heroes.map((h,i)=>{const r=$('hp'+i);return{r,bar:r.querySelector('.bar i'),shb:r.querySelector('.bar b'),hpn:r.querySelector('.hpn'),shn:r.querySelector('.shn'),btns:[...r.querySelectorAll('.btn')]}});
  team.querySelectorAll('.btn').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(heroes[+b.dataset.h],heroes[+b.dataset.h].sp[+b.dataset.k])}));
@@ -1532,7 +1534,7 @@ function pvUI(){
  const V=$('pvBody');$('pvStage').hidden=!PV;
  if(!PV){V.innerHTML=`<div class="stinfo"><b>PvP 回合制（試玩原型）</b><br>
   用「戰鬥」頁排好的 3 隻和站位出戰，對手是電腦隨機隊伍，等級、代數跟你的隊伍平均。<br>
-  ・每回合每隻從 <b>4 招</b>選 1 招：普攻、本命、帶上場的 2 招。全部選好按「出招」。<br>
+  ・每回合每隻從 <b>4 招</b>選 1 招：普攻、固定招、帶上場的 2 招。全部選好按「出招」。<br>
   ・<b>速度快的先動</b>（變慢：速度減半、打人傷害 ×0.75）。單體招打對方<b>前排</b>，前排倒了換中排。<br>
   ・招式用完要等冷卻回合。暈／定身／凍結讓對手少動一次；剛被暈過的，下回合不會再被暈。<br>
   ・第 ${PVOT} 回合後延長賽，傷害每回合 +20%。<br>・贏了：💎 30、融合石 +2、經驗 60；輸了：💎 10、經驗 20。</div>
