@@ -17,6 +17,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:900px;margin:0 auto;padding:12px max(3vw,10px) 28px}
 h1{font-size:clamp(22px,4vw,32px);line-height:1.1;margin:4px 0 2px;font-weight:900}
+.sndb{display:flex;gap:6px;margin:2px 0 6px}.sndb button{min-height:0;padding:3px 10px;font-size:13px}
 .sub{margin:0 0 10px;color:var(--mute);font-size:14px}
 .hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;font-weight:700}
 .hud .sp{flex:1}
@@ -212,6 +213,7 @@ details.daily{margin:0 0 8px;box-shadow:0 0 0 2px #ffc93c}details.daily>summary{
 <div id="tut" class="tut" hidden></div>
 <div class="wrap">
 <h1>元素馴獸師（試玩）</h1>
+<div class="sndb"><button id="sfxB">🔊 音效</button><button id="bgmB">🎵 音樂</button></div>
 <p class="sub">每隻怪有 6 個部位：1 個<b>固定</b>部位（固定招，自動放），另外隨機 3 個部位「覺醒」變成招式。打關卡拿融合石和新怪物，到「背包・融合」把不要的怪的招式<b>傳承</b>給主力。</p>
 <details class="howto"><summary>📘 怎麼玩</summary>
 <p><button id="tutB">🎓 開始新手教學（一步一步帶你玩）</button></p>
@@ -473,6 +475,65 @@ let form=[],sel=2,state='setup',heroes=[],enemies=[],fx=[],spawnQ=[],spawnT=0,w=
 
 const TYPEN={armor:'殼',heal:'補',split:'裂'};
 function chips(els){return els.map(s=>{const[e,ty]=s.split(':');return`<span class="chip c-${e}" title="${ty?TYPEN[ty]:''}">${ty?TYPEN[ty]:EL[e].n}</span>`}).join('')}
+// ---------- 音效和背景音樂（全部用程式產生，不用下載檔案） ----------
+const SND={ac:null,sfxOn:true,bgmOn:true,last:{},nt:0,step:0};
+try{SND.sfxOn=localStorage.getItem('ets-sfx')!=='0';SND.bgmOn=localStorage.getItem('ets-bgm')!=='0'}catch(e){}
+function sndInit(){if(SND.ac)return SND.ac;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ const ac=new C();SND.ac=ac;SND.mst=ac.createGain();SND.mst.gain.value=.55;SND.mst.connect(ac.destination);
+ SND.sg=ac.createGain();SND.sg.gain.value=SND.sfxOn?1:0;SND.sg.connect(SND.mst);
+ SND.bg=ac.createGain();SND.bg.gain.value=SND.bgmOn?.3:0;SND.bg.connect(SND.mst);
+ SND.noise=ac.createBuffer(1,ac.sampleRate/2|0,ac.sampleRate);const d=SND.noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ setInterval(bgmTick,50);return ac}
+const sndWake=()=>{const ac=sndInit();if(ac&&ac.state!=='running'&&!document.hidden)ac.resume()};
+document.addEventListener('pointerdown',sndWake,true);document.addEventListener('keydown',sndWake,true);
+document.addEventListener('visibilitychange',()=>{const ac=SND.ac;if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('tap')},true);
+function tone(f,t0,dur,type,vol,f2,out){const ac=SND.ac,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+ g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(out||SND.sg);o.start(t0);o.stop(t0+dur+.03)}
+function nz(t0,dur,vol,fq,q,out){const ac=SND.ac,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=SND.noise;b.type='bandpass';b.frequency.value=fq;b.Q.value=q||1;
+ g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(b);b.connect(g);g.connect(out||SND.sg);s.start(t0);s.stop(t0+dur+.03)}
+const SNDEL={fire:[220,660,'sawtooth',1],water:[480,960,'sine',0],wood:[330,520,'triangle',0],thunder:[1100,160,'square',1],rock:[130,70,'square',1],ice:[1200,1900,'sine',0],light:[660,1320,'triangle',0],dark:[320,110,'sawtooth',0]};
+const SNDGAP={hit:.06,crit:.08,hurt:.09,heal:.15,shield:.15,skill:.07,tap:.04,die:.1};
+function sfx(k,a){const ac=SND.ac;if(!SND.sfxOn||!ac||ac.state!=='running')return;const t=ac.currentTime,gp=SNDGAP[k];
+ if(gp){if(t-(SND.last[k]||-1)<gp)return;SND.last[k]=t}
+ const arp=(fs,dt,dur,ty,v)=>fs.forEach((f,i)=>tone(f,t+i*dt,dur,ty,v));
+ switch(k){
+ case'tap':tone(880,t,.05,'triangle',.06);break;
+ case'hit':nz(t,.08,.3,1800,.8);tone(170,t,.08,'sine',.22,70);break;
+ case'crit':nz(t,.14,.45,2600,.7);tone(260,t,.12,'square',.13,90);tone(1320,t+.02,.1,'triangle',.1);break;
+ case'hurt':tone(210,t,.12,'square',.1,110);break;
+ case'die':tone(440,t,.4,'triangle',.18,110);nz(t,.3,.18,600);break;
+ case'heal':arp([523,659,784],.06,.18,'sine',.13);break;
+ case'shield':tone(1046,t,.25,'triangle',.11);tone(1568,t+.03,.25,'sine',.07);break;
+ case'skill':{const e=SNDEL[a]||SNDEL.fire;tone(e[0],t,.22,e[2],.14,e[1]);if(e[3])nz(t,.18,.16,Math.min(e[0],e[1])*4,1.2);break}
+ case'wave':tone(392,t,.16,'square',.1);tone(523,t+.16,.26,'square',.1);break;
+ case'boss':tone(98,t,.7,'sawtooth',.22,80);tone(104,t,.7,'sawtooth',.18,85);break;
+ case'leak':tone(150,t,.28,'sawtooth',.18,60);break;
+ case'win':arp([523,659,784],.11,.16,'square',.1);tone(1046,t+.33,.55,'square',.1);break;
+ case'lose':arp([392,330,262],.18,.32,'triangle',.15);break;
+ case'spin':for(let i=0;i<10;i++)tone(600+i*60,t+i*.1,.05,'square',.04);break;
+ case'norm':tone(660,t,.2,'triangle',.13);tone(990,t+.08,.25,'triangle',.11);break;
+ case'good':arp([659,831,988,1319],.07,.3,'triangle',.12);break;
+ case'big':arp([523,659,784,1046,1319,1568],.07,.5,'square',.08);nz(t+.4,.6,.13,6000,.5);break;
+ case'evo':for(let i=0;i<8;i++)tone(392*Math.pow(2,i/4),t+i*.07,.25,'triangle',.11);break;
+ case'fuse':tone(330,t,.3,'sine',.14,660);tone(495,t+.15,.35,'sine',.12,990);break;
+ case'coin':tone(988,t,.08,'square',.07);tone(1319,t+.07,.2,'square',.07);break}}
+const mtof=n=>440*Math.pow(2,(n-69)/12);
+const BGM={menu:{bpm:88,root:57,sc:[0,2,4,7,9],ch:[0,5,7,3],mel:[4,-1,2,-1,3,-1,2,1, 0,-1,1,-1,2,-1,-1,-1, 4,-1,5,-1,4,3,2,-1, 1,-1,2,-1,0,-1,-1,-1]},
+ battle:{bpm:132,root:52,sc:[0,3,5,7,10],ch:[0,-2,-4,-2],mel:[0,-1,2,3,4,-1,3,2, 4,-1,5,4,3,-1,2,-1, 0,-1,2,3,4,-1,6,5, 4,3,2,-1,1,-1,0,-1]}};
+function bgmMood(){return state==='play'||TD.ph==='fight'||(PV&&PV.play)?'battle':'menu'}
+function bgmTick(){const ac=SND.ac;if(!ac||ac.state!=='running'||!SND.bgmOn)return;
+ if(SND.nt<ac.currentTime)SND.nt=ac.currentTime+.05;
+ while(SND.nt<ac.currentTime+.25){const md=bgmMood(),m=BGM[md],sp=60/m.bpm/2,i=SND.step++,t=SND.nt,pos=i%8,r=m.ch[Math.floor(i/8)%4],k=m.mel[i%32];
+  if(pos===0||pos===4)tone(mtof(m.root-12+r),t,sp*3.5,'triangle',.3,0,SND.bg);
+  if(pos===2||pos===6)[0,4,7].forEach(x=>tone(mtof(m.root+r+x),t,sp*1.2,'sine',.05,0,SND.bg));
+  if(k>=0)tone(mtof(m.root+12+m.sc[k%5]+12*Math.floor(k/5)),t,sp*1.6,md==='battle'?'square':'triangle',md==='battle'?.06:.1,0,SND.bg);
+  if(md==='battle'){nz(t,.04,pos%2?.05:.08,7000,.7,SND.bg);if(pos===0||pos===4)tone(120,t,.12,'sine',.35,45,SND.bg)}
+  SND.nt+=sp}}
+function sndUI(){$('sfxB').textContent=(SND.sfxOn?'🔊':'🔇')+' 音效';$('bgmB').textContent=(SND.bgmOn?'🎵':'🚫')+' 音樂';
+ if(SND.ac){SND.sg.gain.value=SND.sfxOn?1:0;SND.bg.gain.value=SND.bgmOn?.3:0}
+ try{localStorage.setItem('ets-sfx',SND.sfxOn?'1':'0');localStorage.setItem('ets-bgm',SND.bgmOn?'1':'0')}catch(e){}}
 function banner(txt,warn){ban.textContent=txt;ban.className='ban show'+(warn?' warn':'');banT=1.8}
 const rtag=r=>`<span class="tg" style="background:${RAR[r].c}">${r}</span>`;
 const statLine=s=>`<div class="st"><span>血 <b>${s.hp}</b></span><span>攻 <b>${s.atk}</b></span><span>防 <b>${s.def}</b></span><span>速 <b>${s.spd}</b></span><span>暴 <b>${s.crit}%</b></span></div>`;
@@ -518,7 +579,7 @@ const lvOf=x=>x.lv||1,needExp=lv=>20+lv*10; // 升下一級要的經驗
 function gainExp(x,n){const lv0=lvOf(x);x.lv=lv0;x.exp=(x.exp||0)+n;while(x.lv<MAXLV&&x.exp>=needExp(x.lv)){x.exp-=needExp(x.lv);x.lv++}if(x.lv>=MAXLV)x.exp=0;return x.lv-lv0}
 const canEvo=x=>!x.evo&&lvOf(x)>=EVOLV;
 function evolve(x){ // 進化：改名、數值 +15%、多覺醒 1 個部位
- if(!canEvo(x))return null;x.evo=1;
+ if(!canEvo(x))return null;x.evo=1;sfx('evo');
  x.name=x.name===DEF[x.kind].name?EVN[x.kind]:x.name[0]+EVN[x.kind].slice(1);
  const rest=slots(x.kind).filter(p=>!x.awake.includes(p)),p=chooseAwake(x.parts,rest,[x],1)[0];if(p)x.awake.push(p);return p;
 }
@@ -576,7 +637,7 @@ function inhGrid(m,d,p,drop){ // 主角 6 個部位圖：新招放哪、哪招�
  <div class="pg">${POSK.map(cell).join('')}</div>
  <div class="pgl"><span class="pc core">固定（不能換）</span><span class="pc aw">有招</span><span class="pc un">沒覺醒</span><span class="pc tgt">新招放這裡</span><span class="pc drop">被拿掉</span></div>
  <p class="pgm">${msg}</p></div>`}
-function inherit(m,d,p,drop){
+function inherit(m,d,p,drop){sfx('fuse');
  const r=inhApply(m,d,p,drop,true);box=box.filter(y=>y!==d);
  form=form.map(u=>getI(u)?u:null);for(let i=0;i<3;i++)if(form[i]==null)form[i]=box.find(y=>!form.includes(y.uid)).uid;
  return{x:m,...r}}
@@ -766,7 +827,7 @@ function bolt(h,e,c,wd){fx.push({k:'bolt',x1:h.x+18,y1:GY-24,x2:e.x,y2:e.y-e.r*.
 
 // 傷害 = 攻擊 × 技能倍率 × 暴擊 × 相剋 × 防禦減傷
 function dmgE(h,e,p,nodef,crit){
- const cr=crit||Math.random()*100<h.crit,m=mult(h.el,e.el),v=Math.max(1,Math.round(h.atk*p*(cr?1.5:1)*m*(e.vul>0?1.3:1)*(nodef?1:100/(100+e.def))));rec(h,'dmg',Math.min(v,Math.max(0,e.hp)),CUR&&CUR.s.n);e.hp-=v;e.hit=.12;
+ const cr=crit||Math.random()*100<h.crit,m=mult(h.el,e.el),v=Math.max(1,Math.round(h.atk*p*(cr?1.5:1)*m*(e.vul>0?1.3:1)*(nodef?1:100/(100+e.def))));rec(h,'dmg',Math.min(v,Math.max(0,e.hp)),CUR&&CUR.s.n);e.hp-=v;e.hit=.12;sfx(cr||m>1?'crit':'hit');
  float(e.x+(Math.random()*16-8),e.y-e.r*1.6,(cr?'暴 ':'')+v+(m>1?' 剋!':''),m>1?'#ffe15a':cr?'#ffb347':m<1?'#b8c4c9':'#fff',m>1||cr);
  if(e.boss&&e.swEl&&!e.sw&&e.hp>0&&e.hp<e.max/2){e.sw=1;e.el=e.swEl;banner(`王變成${EL[e.el].n}屬性了！`,1);fx.push({k:'ring',x:e.x,y:e.y-e.r,c:EL[e.el].c,t:0,life:.6})}
 }
@@ -774,11 +835,11 @@ function hitHero(h,a,el){
  if(h.dead)return;if(h.inv>0){float(h.x,GY-70,'無敵','#ffe15a');return}
  let v=Math.round(a*defMult(el,h)*100/(100+h.def));
  rec(h,'tk',Math.min(v,h.hp+h.sh));const ab=Math.min(h.sh,v);h.sh-=ab;v-=ab;h.hp-=v;h.hit=.15;
- float(h.x,GY-70,ab&&!v?'擋':'-'+v,ab&&!v?'#9fd2ff':'#ff7b7b');
- if(h.hp<=0){h.hp=0;h.dead=true;h.sh=0;banner(h.name+' 倒下了');}
+ float(h.x,GY-70,ab&&!v?'擋':'-'+v,ab&&!v?'#9fd2ff':'#ff7b7b');sfx('hurt');
+ if(h.hp<=0){h.hp=0;h.dead=true;h.sh=0;sfx('die');banner(h.name+' 倒下了');}
 }
-function heal(h,v){if(h.dead)return;v=Math.round(v);const a=Math.min(v,h.max-h.hp);h.hp+=a;if(CUR)rec(CUR.h,'heal',a,CUR.s.n);if(a>0)float(h.x,GY-70,'+'+a,'#6dffa0')}
-function shield(h,v){if(h.dead)return;const o=h.sh;h.sh=Math.min(h.sh+Math.round(v),Math.round(h.max*.6));if(CUR)rec(CUR.h,'sh',h.sh-o,CUR.s.n);float(h.x,GY-84,'護盾','#9fd2ff')}
+function heal(h,v){if(h.dead)return;v=Math.round(v);const a=Math.min(v,h.max-h.hp);h.hp+=a;if(CUR)rec(CUR.h,'heal',a,CUR.s.n);if(a>0){float(h.x,GY-70,'+'+a,'#6dffa0');sfx('heal')}}
+function shield(h,v){if(h.dead)return;const o=h.sh;h.sh=Math.min(h.sh+Math.round(v),Math.round(h.max*.6));if(CUR)rec(CUR.h,'sh',h.sh-o,CUR.s.n);float(h.x,GY-84,'護盾','#9fd2ff');sfx('shield')}
 // ---------- 傷害表：記錄每隻（和每一招）造成的傷害、承受、治療、護盾 ----------
 let CUR=null,dmTick=0;
 const stInit=()=>({dmg:0,tk:0,heal:0,sh:0,by:{}});
@@ -794,7 +855,7 @@ function dmgTable(list,full){
  <p class="hint">${full?'點一隻可以看每一招用了幾次、打多少。':''}承受＝被打的總量（含護盾擋掉的）；治療、護盾＝這隻幫全隊補的量。</p></div>`}
 function interrupt(){const b=bossE();if(b&&b.x<W-10&&b.chg<=3){b.chg=13;b.warned=0;banner('打斷了王的蓄力！');return true}}
 
-function cast(h,s){CUR={h,s};const r=cast0(h,s);CUR=null;if(r&&h.st)byOf(h,s.n).n++;return r}
+function cast(h,s){CUR={h,s};const r=cast0(h,s);CUR=null;if(r&&h.st)byOf(h,s.n).n++;if(r)sfx('skill',h.el);return r}
 function cast0(h,s){
  const tg=firstEnemy(),A=h.atk*s.p;
  switch(s.k){
@@ -833,7 +894,7 @@ function press(h,s){
 }
 
 function startWave(i){
- w=i;waveActive=true;if(STG.endless){SC=STG.sc*(1+.035*i);if(!WAVES[i+1])WAVES.push(genWave(i+1))}const wd=WAVES[i];
+ w=i;waveActive=true;sfx(i%5===4?'boss':'wave');if(STG.endless){SC=STG.sc*(1+.035*i);if(!WAVES[i+1])WAVES.push(genWave(i+1))}const wd=WAVES[i];
  spawnQ=wd.els.map(s=>{const[el,type]=s.split(':');return{el,type}});
  if(wd.boss)spawnQ.splice(1,0,{el:wd.boss,boss:1,swEl:wd.swEl,bhp:wd.bhp});
  if(wd.boss2)spawnQ.push({el:wd.boss2,boss:1,swEl:wd.sw2,bhp:wd.bhp});
@@ -889,7 +950,7 @@ function step(dt){
 }
 
 function endInf(){ // 無盡試煉結束：撐過的波數上排行榜
- state='end';const wv=Math.max(0,w),id=Date.now(),dt=new Date(),old=lbBest();dHit('play');dHit('inf',wv);
+ state='end';sfx('lose');const wv=Math.max(0,w),id=Date.now(),dt=new Date(),old=lbBest();dHit('play');dHit('inf',wv);
  lb.push({id,wv,team:heroes.map(h=>h.name).join('、'),d:`${dt.getMonth()+1}/${dt.getDate()}`});lb.sort((a,b)=>b.wv-a.wv||a.id-b.id);lb=lb.slice(0,10);
  try{localStorage.setItem('ets-lb',JSON.stringify(lb))}catch(e){}
  const rk=lb.findIndex(r=>r.id===id)+1,st=Math.floor(wv/3),ex=10+wv*6,gw=wv*5;stones+=st;gem+=gw;
@@ -902,7 +963,7 @@ function endInf(){ // 無盡試煉結束：撐過的波數上排行榜
 }
 function end(win){
  if(STG.endless)return endInf();
- tutWin=win;state='end';const n=win?alive().length:0;dHit('play');if(win){dHit('win');if(n===3)dHit('star')}
+ tutWin=win;state='end';sfx(win?'win':'lose');const n=win?alive().length:0;dHit('play');if(win){dHit('win');if(n===3)dHit('star')}
  const first=win&&!(prog[stage]>0),gw=win?20+stage*10+(first?100:0):0;gem+=gw;
  if(win&&n>(prog[stage]||0)){prog[stage]=n;try{localStorage.setItem('ets-prog',JSON.stringify(prog))}catch(e){}}
  const nx=win&&stage<STAGES.length-1&&!STAGES[stage+1].endless;let rw='';
@@ -1096,12 +1157,12 @@ function tdSpawn(S,o,d0){
  S.en.push({el:o.el,type:o.type,hp,max:hp,def,d,spd:55+S.R()*15,r,stun:0,slow:0,vul:0,ht:4,hit:0,ph:S.R()*6,x:xy[0],y:xy[1]})}
 function tdDmg(S,m,e,p,nodef,crit){
  const cr=crit||S.R()*100<m.crit,mu=mult(m.el,e.el),v=Math.max(1,Math.round(m.atk*p*(cr?1.5:1)*mu*(e.vul>0?1.3:1)*(m.dr?1.25:1)*(nodef?1:100/(100+e.def))));
- const got=Math.min(v,Math.max(0,e.hp));m.dmg+=got;if(m.dr)S.as[m.dr]=(S.as[m.dr]||0)+got-Math.round(got/1.25);e.hp-=v;e.hit=.12;
+ const got=Math.min(v,Math.max(0,e.hp));if(TDVIS)sfx(cr||mu>1?'crit':'hit');m.dmg+=got;if(m.dr)S.as[m.dr]=(S.as[m.dr]||0)+got-Math.round(got/1.25);e.hp-=v;e.hit=.12;
  if(TDVIS)TDFX.push({k:'txt',x:e.x+(Math.random()*16-8),y:e.y-e.r*1.3,txt:(cr?'暴 ':'')+v+(mu>1?' 剋!':''),c:mu>1?'#ffe15a':cr?'#ffb347':mu<1?'#b8c4c9':'#fff',big:mu>1||cr,t:0,life:.8});
  if(e.boss&&e.swEl&&!e.sw&&e.hp>0&&e.hp<e.max/2){e.sw=1;e.el=e.swEl;if(TDVIS)banner('王變成'+EL[e.el].n+'屬性了！',1)}}
 function tdCast(S,m,s){
  const R2=m.rg*m.rg,L=S.en.filter(e=>{const dx=e.x-m.x,dy=e.y-m.y;return e.hp>0&&dx*dx+dy*dy<=R2});
- if(!L.length)return false;
+ if(!L.length)return false;if(TDVIS)sfx('skill',m.el);
  const first=L.reduce((a,b)=>b.d>a.d?b:a),boss=L.find(e=>e.boss),big=boss||L.reduce((a,b)=>b.hp>a.hp?b:a),C=EL[m.el].c;
  const ring=(c,R)=>{if(TDVIS)TDFX.push({k:'ring',x:m.x,y:m.y-10,c,R,t:0,life:.45})},bolt=(e,c,wd)=>{if(TDVIS)TDFX.push({k:'bolt',x1:m.x,y1:m.y-22,x2:e.x,y2:e.y-e.r*.5,c,wd,t:0,life:.18})};
  const all=fn=>{L.forEach(fn);ring(C,m.rg)},intr=()=>{if(boss&&boss.chg<=3){boss.chg=11;boss.warned=0;if(TDVIS)banner('打斷了王的蓄力！')}};
@@ -1140,7 +1201,7 @@ function tdStep(S){
   if(e.type==='heal'){e.ht-=dt;if(e.ht<=0){e.ht=4;for(const o of S.en){const dx=o.x-e.x,dy=o.y-e.y;if(o.hp>0&&dx*dx+dy*dy<14400)o.hp+=Math.round(Math.min(o.max*.08,o.max-o.hp))}
    if(TDVIS)TDFX.push({k:'ring',x:e.x,y:e.y-e.r*.6,c:'#6dffa0',R:60,t:0,life:.4})}}
   e.d+=e.spd*dt*(e.slow>0?.5:1);const xy=tdAt(e.d);e.x=xy[0];e.y=xy[1];
-  if(e.d>=TDLEN){const dm=e.boss?5:1,bk=Math.min(S.bsh,dm);S.bsh-=bk;S.base-=dm-bk;if(bk&&TDVIS)banner('護盾擋下 '+bk+' 點！');e.hp=0;e.gone=1;S.leak++;if(TDVIS){banner(e.boss?'王衝進基地了！-5':'有敵人跑進基地！-1',1);shake=.3}continue}
+  if(e.d>=TDLEN){const dm=e.boss?5:1,bk=Math.min(S.bsh,dm);S.bsh-=bk;S.base-=dm-bk;if(bk&&TDVIS)banner('護盾擋下 '+bk+' 點！');e.hp=0;e.gone=1;S.leak++;if(TDVIS){sfx('leak');banner(e.boss?'王衝進基地了！-5':'有敵人跑進基地！-1',1);shake=.3}continue}
   if(e.boss){e.chg-=dt;if(e.chg<=3&&!e.warned){e.warned=1;if(TDVIS)banner('王在蓄力！3 秒後全場暈 2 秒',1)}
    if(e.chg<=0){e.chg=11;e.warned=0;S.ms.forEach(m=>{if(m.guard<=0)m.stun=Math.max(m.stun,2)});if(TDVIS){shake=.5;banner('王的重擊！沒護盾的都暈了',1)}}}}
  const born=[];
@@ -1201,12 +1262,12 @@ function tdRec(S){TD.vp[S.n]=S.E.P;TD.inc[S.n]=S.gold;const T=TD.tot;
  TD.last={ms:S.ms.map(m=>({u:m.u,oi:m.oi,name:m.name,dmg:m.dmg,heal:m.heal,sup:m.sup})),as:{...S.as},gold:S.gold}}
 const tdClone=x=>JSON.parse(JSON.stringify(x));
 function tdPrep(){TD.ph='prep';TD.S=null;TDFX=[];TD.sel=-1;TD.bt='';TD.bp=-1;const r=TD.room;TD.me=tdClone(tdEcon(r,TD.n,{...(r.pos||{})},TD.vp[TD.n-1],TD.inc).P[fbUid]||tdPl(null));if(!TD.me.p)TD.me.p=[-1,-1,-1];TD.prepT=TD.n===0?30:TDPREP-(TD.endAt?Math.max(0,(Date.now()-TD.endAt)/1000):0);banner(`第 ${TD.n+1} 波：佈陣時間`+(TD.n%5===4?'（王要來了！）':''),TD.n%5===4);tdUI()}
-function tdFight(){const r=TD.room;TD.S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);TD.ph='fight';TD.acc=0;TD.t0=(r.gt&&r.gt[TD.n])||0;TD.gs=(r.gs&&r.gs[TD.n])||1;TDFX=[];banner(`第 ${TD.n+1} 波開始！`);tdUI()}
+function tdFight(){const r=TD.room;TD.S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);TD.ph='fight';TD.acc=0;sfx(TD.n%5===4?'boss':'wave');TD.t0=(r.gt&&r.gt[TD.n])||0;TD.gs=(r.gs&&r.gs[TD.n])||1;TDFX=[];banner(`第 ${TD.n+1} 波開始！`);tdUI()}
 function tdWaveEnd(){const S=TD.S;dHit('td');if(S.end==='lose'){tdRec(S);TD.base=0;return tdOver(TD.n)}
  tdRec(S);TD.base=S.base;TD.endAt=TD.t0?TD.t0+S.tt*1000/TD.gs:0;TD.n++;
  if(TD.room.g&&TD.room.g[TD.n])tdFight();else tdPrep()}
 async function tdOver(wv){
- TD.ph='over';TD.wv=wv;TD.S=null;const r=TD.room,key=TD.rid+'-'+r.seed;let aw='';
+ TD.ph='over';TD.wv=wv;sfx('lose');TD.S=null;const r=TD.room,key=TD.rid+'-'+r.seed;let aw='';
  try{aw=localStorage.getItem('ets-tdaw')||''}catch(e){}
  if(aw!==key){const st=Math.floor(wv/3),ex=10+wv*6,gw=wv*3;stones+=st;gem+=gw;form.forEach(u=>{const x=getI(u);if(x)gainExp(x,ex)});save();
   try{localStorage.setItem('ets-tdaw',key)}catch(e){}TD.rw=`獲得：💎 ${gw}・融合石 ×${st}・你的隊伍經驗 +${ex}`}
@@ -1486,7 +1547,7 @@ function pRound(){
  if(!mw||!ow||PV.round>=30)pvEnd(ow===0||(mw&&PV.round>=30&&pAlive(PV.me).reduce((a,f)=>a+f.hp/f.max,0)>pAlive(PV.op).reduce((a,f)=>a+f.hp/f.max,0)));
 }
 function pvEnd(win){
- PV.over=win?'win':'lose';PV.dtOpen=true;const ex=win?60:20;let lv='';
+ PV.over=win?'win':'lose';sfx(win?'win':'lose');PV.dtOpen=true;const ex=win?60:20;let lv='';
  PV.me.forEach(f=>{const g=gainExp(f.x,ex);lv+=`${f.x.name} Lv ${f.x.lv}${g?`<b style="color:#e0a800">（升${g}級）</b>`:''}${canEvo(f.x)?'<b style="color:#e0447a"> 可進化</b>':''}　`});
  if(win){stones+=2;gem+=30;pvRec.w++}else{gem+=10;pvRec.l++}dHit('pvp');
  try{localStorage.setItem('ets-pvp',JSON.stringify(pvRec))}catch(e){}save();
@@ -1504,13 +1565,13 @@ const PVX=f=>f.side==='me'?SX[f.i]:W-SX[f.i];let pvFx=[],pvLast=0;
 function pvPlayStart(){const gs=[];for(const e of PV.ev){if(e.k==='act'||e.k==='skip')gs.push({h:e,ev:[]});else if(gs.length)gs[gs.length-1].ev.push(e)}
  if(!gs.length)return;PV.play={gs,gi:0,t:0}}
 function pvApply(e){const f=e.t,x=PVX(f),y=GY-70;
- if(e.k==='dmg'){f.dh=e.hp;f.ds=e.sh;f.dd=e.dead;f.ht=.2;pvFx.push({k:'txt',x:x+(Math.random()*16-8),y,txt:(e.cr?'暴 ':'')+'-'+e.v+(e.m>1?' 剋!':''),c:e.m>1?'#ffe15a':e.cr?'#ffb347':e.m<1?'#b8c4c9':'#ff7b7b',big:e.m>1||e.cr,t:0,life:1});if(e.dead)pvFx.push({k:'poof',x,y:GY-30,R:30,c:'#cfd8dc',t:0,life:.5})}
- else if(e.k==='heal'){f.dh=e.hp;pvFx.push({k:'txt',x,y,txt:'+'+e.v,c:'#6dffa0',t:0,life:1});pvFx.push({k:'ring',x,y:GY-30,R:44,c:'#6dffa0',t:0,life:.5})}
- else if(e.k==='sh'){f.ds=e.sh;pvFx.push({k:'ring',x,y:GY-30,R:44,c:'#9fd2ff',t:0,life:.5})}
+ if(e.k==='dmg'){sfx(e.dead?'die':e.cr||e.m>1?'crit':'hit');f.dh=e.hp;f.ds=e.sh;f.dd=e.dead;f.ht=.2;pvFx.push({k:'txt',x:x+(Math.random()*16-8),y,txt:(e.cr?'暴 ':'')+'-'+e.v+(e.m>1?' 剋!':''),c:e.m>1?'#ffe15a':e.cr?'#ffb347':e.m<1?'#b8c4c9':'#ff7b7b',big:e.m>1||e.cr,t:0,life:1});if(e.dead)pvFx.push({k:'poof',x,y:GY-30,R:30,c:'#cfd8dc',t:0,life:.5})}
+ else if(e.k==='heal'){sfx('heal');f.dh=e.hp;pvFx.push({k:'txt',x,y,txt:'+'+e.v,c:'#6dffa0',t:0,life:1});pvFx.push({k:'ring',x,y:GY-30,R:44,c:'#6dffa0',t:0,life:.5})}
+ else if(e.k==='sh'){sfx('shield');f.ds=e.sh;pvFx.push({k:'ring',x,y:GY-30,R:44,c:'#9fd2ff',t:0,life:.5})}
  else if(e.k==='txt')pvFx.push({k:'txt',x,y:y-18,txt:e.txt,c:e.c,t:0,life:1})}
 function pvGroupFx(g){const a=g.h.f,ax=PVX(a);
  if(g.h.k==='skip'){pvFx.push({k:'txt',x:ax,y:GY-100,txt:'暈著…',c:'#8be36b',t:0,life:.9});return}
- a.lg=.3;pvFx.push({k:'txt',x:ax,y:GY-112,txt:g.h.s.n,c:'#fff',t:0,life:.8,name:1});
+ a.lg=.3;sfx('skill',a.el);pvFx.push({k:'txt',x:ax,y:GY-112,txt:g.h.s.n,c:'#fff',t:0,life:.8,name:1});
  const tg=[...new Set(g.ev.filter(e=>e.k==='dmg').map(e=>e.t))];
  tg.forEach(t=>pvFx.push({k:'bolt',x1:ax+(a.side==='me'?18:-18),y1:GY-30,x2:PVX(t),y2:GY-34,c:EL[a.el].c,wd:tg.length>1?3:6,t:0,life:.25}))}
 function pvSkip(){if(!PV||!PV.play)return;for(const f of [...PV.me,...PV.op]){f.dh=f.hp;f.ds=f.sh;f.dd=f.dead}PV.play=null;pvFx=[];pvUI()}
@@ -1555,9 +1616,9 @@ function gDraw1(mustGood){
  if(tier==='big'){forceRar(x,'傳說');gp=0;gStat.big++}else if(tier==='good'){forceRar(x,'史詩');gStat.good++}
  box.push(x);return{x,tier}}
 function gDraw(n){if(gBusy)return;const c=n===10?GC10:GC1;if(gem<c){gMsg=`鑽石不夠：要 ${c}，你有 ${gem}。打關卡、無盡試煉、PvP 都能拿鑽石。`;gRes=null;gachaUI();return}gem-=c;gMsg='';gBusy=true;const res=[];for(let i=0;i<n;i++)res.push(gDraw1(n===10&&i===9&&res.every(o=>o.tier==='norm')));save();
- const best=res.some(o=>o.tier==='big')?'big':res.some(o=>o.tier==='good')?'good':'norm',gm=$('gm');gm.classList.add('spin');gRes=null;$('gres').innerHTML='';
+ const best=res.some(o=>o.tier==='big')?'big':res.some(o=>o.tier==='good')?'good':'norm',gm=$('gm');gm.classList.add('spin');sfx('spin');gRes=null;$('gres').innerHTML='';
  setTimeout(()=>{gm.classList.remove('spin');gm.insertAdjacentHTML('beforeend',`<div class="cap" style="--c:${{big:'#e0a800',good:'#8a4fff',norm:'#3a86ff'}[best]}"></div>`);
-  setTimeout(()=>{gRes=res;gBusy=false;gachaUI()},650)},1100)}
+  sfx(best);setTimeout(()=>{gRes=res;gBusy=false;gachaUI()},650)},1100)}
 const gCard=(o,i)=>{const x=o.x;return`<div class="gc t-${o.tier}" style="--i:${i}"><div class="gt">${GTN[o.tier]}</div><div class="hn"><span class="chip c-${x.el}">${EL[x.el].n}</span>${x.name}</div><div class="pos">${DEF[x.kind].role}</div>
  ${awk(x).map(s=>`<div class="gsk">${s.n}<span class="dot" style="background:${RAR[s.r].c}" title="${s.r}"></span> <small>${s.r}</small></div>`).join('')}</div>`};
 function gachaUI(){
@@ -1652,7 +1713,7 @@ load();$('tabB').onclick=()=>showTab('battle');$('tabF').onclick=()=>{if(state==
 $('tabP').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能去 PvP');return}showTab('pvp')};
 $('tabG').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能抽獎');return}showTab('gacha')};
 $('tabR').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能看排行榜');return}showTab('rank')};
-$('tabT').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能去塔防');return}showTab('td')};setup();requestAnimationFrame(frame);
+$('tabT').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能去塔防');return}showTab('td')};$('sfxB').onclick=()=>{SND.sfxOn=!SND.sfxOn;sndWake();sndUI()};$('bgmB').onclick=()=>{SND.bgmOn=!SND.bgmOn;sndWake();sndUI()};sndUI();setup();requestAnimationFrame(frame);
 }
 </script>
 </body>
