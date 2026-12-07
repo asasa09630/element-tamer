@@ -194,11 +194,18 @@ summary{font-weight:900;cursor:pointer;min-height:28px}
 .howto details{margin-top:8px;padding:6px 12px;box-shadow:0 0 0 1px var(--line)}.howto>summary{font-size:17px}.howto li{margin:4px 0;line-height:1.55;font-weight:500}.howto li b{font-weight:900}.howto ol,.howto ul{padding-left:1.3em;margin:6px 0}
 details li{margin:3px 0;font-size:15px}
 details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}details.dsk>summary{font-weight:500;min-height:0}
+.tut{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(560px,calc(100% - 16px));z-index:50;background:#fff8e6;color:#14231f;border-radius:14px;padding:8px 12px 10px;box-shadow:0 0 0 3px #ff8a3c,0 8px 24px rgba(0,0,0,.35);font-size:14px;line-height:1.55}
+.tut[hidden]{display:none}.tut p{margin:4px 0 6px}.tutT{display:flex;gap:6px;align-items:center;font-weight:900;font-size:13px;color:#d4610f}.tutT .sp{flex:1}
+.tut button{min-height:0;padding:4px 10px;font-size:12px;background:#fff;color:#14231f;box-shadow:0 0 0 1px #e8c9a8}.tut .go{min-height:36px;font-size:14px;background:#ff8a3c;color:#fff;box-shadow:none}
+.tut.min{width:auto;left:auto;right:10px;transform:none;padding:0;background:none;box-shadow:none}.tut.min button{min-height:40px;font-size:14px;background:#ff8a3c;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+body.tutOn{padding-bottom:170px}
+.tutH{outline:4px solid #ff8a3c!important;outline-offset:2px;animation:tutP 1s ease-in-out infinite}@keyframes tutP{50%{outline-color:#ffd23c;outline-offset:5px}}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 @media(max-width:600px){.hn{font-size:13px}.btn{font-size:13px}.hp{padding:6px}.team{gap:6px}}
 </style>
 </head>
 <body>
+<div id="tut" class="tut" hidden></div>
 <div class="wrap">
 <h1>元素馴獸師（試玩）</h1>
 <p class="sub">每隻怪有 6 個部位：1 個<b>固定</b>部位（固定招，自動放），另外隨機 3 個部位「覺醒」變成招式。打關卡拿融合石和新怪物，到「背包・融合」把不要的怪的招式<b>傳承</b>給主力。</p>
@@ -211,6 +218,7 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
 <div id="team" class="team"></div>
 </div>
 <details class="howto"><summary>📘 怎麼玩</summary>
+<p><button id="tutB">🎓 開始新手教學（一步一步帶你玩）</button></p>
 <details open><summary>🎮 先看這裡：遊戲流程</summary><ol>
 <li><b>排隊伍</b>：在「戰鬥」頁選 3 隻怪，排成後排／中排／前排。敵人會先打<b>前排</b>，所以耐打的放前面。</li>
 <li><b>打關卡</b>：普攻和固定招會自動放；每隻怪帶 2 招特殊技，下面的按鈕轉完一圈發亮就能按。</li>
@@ -792,7 +800,7 @@ function aiWants(s){
 }
 function press(h,s){
  if(state!=='play'||h.dead||s.t>0)return;
- if(cast(h,s))s.t=s.cd;
+ if(cast(h,s)){s.t=s.cd;tutPress=true}
 }
 
 function startWave(i){
@@ -865,7 +873,7 @@ function endInf(){ // 無盡試煉結束：撐過的波數上排行榜
 }
 function end(win){
  if(STG.endless)return endInf();
- state='end';const n=win?alive().length:0;
+ tutWin=win;state='end';const n=win?alive().length:0;
  const first=win&&!(prog[stage]>0),gw=win?20+stage*10+(first?100:0):0;gem+=gw;
  if(win&&n>(prog[stage]||0)){prog[stage]=n;try{localStorage.setItem('ets-prog',JSON.stringify(prog))}catch(e){}}
  const nx=win&&stage<STAGES.length-1&&!STAGES[stage+1].endless;let rw='';
@@ -1560,6 +1568,53 @@ const fHome={p:$('field').parentNode,n:$('field').nextSibling};
 function tdHash(){const hm=location.hash.match(/^#td-(\d{4})$/);if(!hm)return;TD.code=hm[1];setTimeout(()=>{if(tab!=='td')showTab('td');if(TD.ph==='none'){if(tdNick())tdJoin(TD.code);else tdMsg('填好暱稱後按「加入」就能進房間 '+TD.code+'。')}},0)}
 tdHash();addEventListener('hashchange',tdHash);
 {let sm=true;try{sm=localStorage.getItem('ets-simple')!=='0'}catch(e){}const ap=()=>{document.body.classList.toggle('simple',sm);$('detB').textContent=sm?'📖 看詳細數值':'🧹 簡潔顯示'};ap();$('detB').onclick=()=>{sm=!sm;try{localStorage.setItem('ets-simple',sm?'1':'0')}catch(e){}ap()}}
+// ---------- 新手教學：畫面下方的提示框，一步一步帶（ets-tut：目前步驟；'done'＝完成或略過） ----------
+let TUT=null,tutK='',tutPress=false,tutWin=null,tutMin=false;
+try{TUT=localStorage.getItem('ets-tut')}catch(e){}
+const tutAdv=v=>{TUT=v;tutK='';try{localStorage.setItem('ets-tut',v)}catch(e){}};
+function tutStart(){if(state==='play'){banner('打完這場再開始教學');return}tutMin=false;tutPress=false;tutWin=null;showTab('battle');tutAdv('0');scrollTo({top:0,behavior:'smooth'});tutSync()}
+function tutNow(){ // 回傳 [說明, 要亮框的東西, 按鈕]
+ for(let g=0;g<6;g++){const n=+TUT;
+  if(n<=2&&tab!=='battle')return['教學在「戰鬥」頁進行，點上面的<b>「戰鬥」</b>回去。','#tabB'];
+  if(n<=1&&state==='end')return['按<b>「換隊伍」</b>回到選隊伍的畫面。','#re'];
+  if(n<=1&&state==='play'){tutAdv('2');continue}
+  if(n===0)return['👋 歡迎！上面這 3 格是你的隊伍：<b>後排・中排・前排</b>。敵人會<b>先打前排</b>，所以耐打的放前面。<br>右邊<b>黃色</b>的是帶進關卡的 2 招，點別招可以換。','#stickLo .lo',['下一步 ▶',()=>{tutAdv('1');tutSync()}]];
+  if(n===1)return['準備好了就按 <b>▶ 開始第 1 關</b>！（想換怪：先點左邊的位置，再點下面背包的怪）','#goB'];
+  if(n===2){if(state==='end'){tutAdv('3');continue}
+   if(state!=='play')return['按 <b>▶ 開始</b> 繼續教學。','#goB'];
+   return tutPress?['很好！普攻和固定招會自己放，你只要抓時機按特殊技。也可以開上面的<b>「自動」</b>。打完這關就繼續。','#autoB']
+    :['戰鬥開始！普攻和固定招會<b>自動</b>放。<br>下面的<b>技能按鈕</b>轉完一圈、發亮就能按，按一個看看！','#team .btn']}
+  if(n===3){if(tab==='fuse'){tutAdv('4');continue}
+   return[(tutWin===false?'輸了沒關係，等一下換隊伍再打。':'過關了！拿到 💎鑽石、融合石和新怪物。')+'<br>接下來教你讓怪物變強：點上面的 <b>「背包・融合」</b>。','#tabF']}
+  if(n===4){if(lastFuse){tutAdv('5');continue}
+   if(tab!=='fuse')return['點上面的<b>「背包・融合」</b>繼續教學。','#tabF'];
+   if(dMode)return['先點<b>「分解模式」</b>回到傳承。','#dModeB'];
+   if(stones<1)return['融合石用完了，打關卡可以拿。這段先跳過也沒關係。','',['完成教學',()=>{tutAdv('done');tutSync()}]];
+   const k=fuseSel.length;
+   if(!k)return['<b>傳承</b>＝把一隻怪的招式傳給另一隻。<br>① 在下面背包點一隻你想培養的怪當<b>主角</b>（會留下）。','#fuseV .roster'];
+   if(k===1)return['② 再點另一隻當<b>素材</b>（傳承完會<b>消失</b>），挑一隻有好招的。','#fuseV .roster'];
+   if(!fPick)return['③ 從素材的招式裡選 <b>1 招</b>。它會放到主角的<b>同一個部位</b>。','#fuseV .ipk'];
+   if(!fDrop)return['④ 主角這個部位還是空的，放進去會多一招，所以要選一招<b>拿掉</b>（看上面的部位圖）。',()=>{const b=document.querySelector('[data-dr]');return b&&b.parentNode}];
+   return['⑤ 看<b>「傳承後長這樣」</b>確認一下，按 <b>傳承</b>！','#doF']}
+  if(n===5)return['🎉 <b>教學完成！</b><br>之後可以：升級、Lv 10 進化、<b>PvP</b>、<b>抽獎</b>、和朋友玩<b>塔防</b>、衝<b>排行榜</b>。<br>規則都在最下面的「📘 怎麼玩」，那裡也能重看教學。','',['完成',()=>{tutAdv('done');tutSync()}]];
+  return null}
+ return null}
+function tutSync(){
+ const tb=$('tut');document.querySelectorAll('.tutH').forEach(e=>e.classList.remove('tutH'));
+ const r=TUT===null||TUT==='done'?null:tutNow();
+ if(!r){tb.hidden=true;document.body.classList.remove('tutOn');tutK='';return}
+ const[txt,tg,bt]=r,el=tg?(typeof tg==='function'?tg():document.querySelector(tg)):null;
+ if(el&&!tutMin)el.classList.add('tutH');
+ tb.hidden=false;document.body.classList.toggle('tutOn',!tutMin);
+ const k=tutMin+'|'+TUT+'|'+txt;if(k===tutK)return;tutK=k;
+ tb.className='tut'+(tutMin?' min':'');
+ tb.innerHTML=tutMin?'<button data-x="open">🎓 教學</button>'
+  :'<div class="tutT">🎓 新手教學 <small>'+Math.min(6,+TUT+1)+' / 6</small><span class="sp"></span><button data-x="min">收起</button><button data-x="skip">略過教學</button></div><p>'+txt+'</p>'+(bt?'<button class="go" data-x="bt">'+bt[0]+'</button>':'');
+ tb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;
+  if(x==='min'){tutMin=true;tutSync()}else if(x==='open'){tutMin=false;tutSync()}
+  else if(x==='skip'){tutAdv('done');tutSync();banner('想重看教學：最下面「📘 怎麼玩」')}else if(bt)bt[1]()});
+ if(el&&!tutMin){const b=el.getBoundingClientRect(),lim=innerHeight-tb.offsetHeight-16;if(b.top<0||b.bottom>lim)el.scrollIntoView({block:'center',behavior:'smooth'})}}
+setTimeout(()=>{if(TUT===null){if(prog.some(v=>v>0))tutAdv('done');else tutAdv('0')}$('tutB').onclick=tutStart;tutSync();setInterval(tutSync,300)},0);
 load();$('tabB').onclick=()=>showTab('battle');$('tabF').onclick=()=>{if(state==='play'){banner('戰鬥中不能融合');return}showTab('fuse')};
 $('tabP').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能去 PvP');return}showTab('pvp')};
 $('tabG').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能抽獎');return}showTab('gacha')};
