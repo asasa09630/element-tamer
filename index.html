@@ -161,6 +161,7 @@ button.on{background:var(--gold);color:#2a1d00;box-shadow:none}
 .rkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rkrow input{font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;width:12em;max-width:100%}
 #rankV h3,#tdBody h3{font-size:16px;margin:16px 0 4px}
 .field.tdmode .ov{display:none!important}#tdStage .field{width:min(100%,96vh);margin:0 auto 8px}
+.tdrdy{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;margin:0}.tdrdy .go{min-width:210px;min-height:52px;font-size:18px;box-shadow:0 4px 16px rgba(0,0,0,.45)}#tdBody{padding-bottom:80px}
 .tdbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.tdbig{font-size:22px;font-weight:900}
 .tdcode{font-size:40px;font-weight:900;letter-spacing:.12em;line-height:1}
 .tdpl{display:grid;gap:6px;margin:8px 0}.tdpl>div{background:var(--card);border-radius:10px;padding:6px 10px;box-shadow:0 0 0 1px var(--line);border-left:6px solid var(--c)}
@@ -1421,7 +1422,7 @@ function tdUI(){
     '<div class="tdbar">'+Object.keys(TDTW).map(t=>{const T=TDTW[t];return'<button data-tw="'+t+'" class="'+(TD.bt===t?'on':'')+'" '+(g<T.c&&TD.bt!==t?'disabled':'')+' style="border-bottom:4px solid '+T.col+'">'+T.ch+' '+T.n+'（'+T.c+' 金）</button>'}).join('')+'</div>'+
     '<p class="hint">'+(TD.bt?'<b>點地圖上發亮的空格先看範圍，再點一次同一格就蓋'+TDTW[TD.bt].n+'</b>（再按一次按鈕取消）':Object.keys(TDTW).map(t=>TDTW[t].n+'：'+TDTW[t].d).join('；')+'。蓋在隊友的怪旁邊就能幫到他。')+'</p>'+
     (oth.length?'<div class="tdbar">'+oth.map(u=>'<button data-gv="'+u+'" '+(g<TDGIFT?'disabled':'')+'>🎁 送 '+TDGIFT+' 金給 '+escH(r.pl[u].n)+'</button>').join('')+'</div>':'')+
-    '<div class="tdbar"><button class="go" id="tdReadyB" '+(rdMe?'disabled':'')+'>'+(rdMe?'✅ 已準備':'準備好了')+'</button></div>'
+    '<div class="tdbar tdrdy"><button class="go" id="tdReadyB" '+(rdMe?'disabled':'')+'>'+(rdMe?'✅ 已準備':'準備好了')+'</button></div>'
     :'')+
    (TD.ph==='prep'||TD.ph==='fight'?'<div class="tdbar"><button id="tdSpdB">⏩ 全隊速度 '+(r.sp||2)+'x</button>'+(TD.ph==='fight'&&(r.sp||2)!==TD.gs?'<span class="hint">（這波 '+TD.gs+'x，下一波起生效）</span>':'<span class="hint">（誰按都會改全隊的）</span>')+'</div>':'')+
    '<h3>✨ 全隊技能</h3><div id="tdSk" class="tdsk"></div><h3>📊 傷害／治癒表</h3><div id="tdSt"></div>'+plist()+
