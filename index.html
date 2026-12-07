@@ -132,6 +132,12 @@ button.on{background:var(--gold);color:#2a1d00;box-shadow:none}
 .rc .sk2{font-size:12px;margin-top:3px}
 .ipk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:stretch}.ipk .skh{flex-basis:100%;font-size:13px;color:var(--ink)}.ipk button{flex:1 1 180px;text-align:left;display:block;padding:6px 8px;height:auto}.ipk button.on{outline:3px solid #ffc93c;background:#fff6d8}.ipk button small{color:#e0573c}
 .fres .rc{max-width:340px}
+.pgw{background:var(--card);border-radius:12px;padding:8px 10px;margin:8px 0;box-shadow:0 0 0 1px var(--line)}.pgt{font-size:13px;margin-bottom:6px}
+.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pc{border-radius:10px;padding:5px 4px;text-align:center;font-size:12px;line-height:1.3;box-shadow:0 0 0 1px var(--line);background:#fff}
+.pc small{display:block;color:var(--mute);font-weight:700}.pc b{display:block}.pc i{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.pc.core{background:#e6edf2;color:#5b6b75}.pc.aw{background:#fff6d8}.pc.un{background:transparent;box-shadow:none;border:2px dashed #b9c2c7;color:#8a949a}
+.pc.tgt{background:#ffe7d1;box-shadow:0 0 0 3px #ff8a3c}.pc.tgt i{color:#d4610f;font-weight:900}.pc.drop{background:#ffe1ea;box-shadow:0 0 0 3px #e0447a}.pc.drop i{color:#c42d63;font-weight:900}
+.pgl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pgl .pc{padding:1px 8px;font-size:11px}.pgm{margin:8px 0 0;font-size:13px;line-height:1.5}
 .rc .weak{font-size:11px;color:#e0573c;margin-top:2px}
 .tt{font-size:10px;padding:0 4px;border-radius:5px;margin-left:2px;box-shadow:0 0 0 1px var(--line);color:var(--mute);font-weight:700}
 .hint{font-size:13px;color:var(--mute);margin:2px 0}
@@ -231,6 +237,11 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
  <ol><li>點一隻當<b>主角</b>（會留下），再點一隻當<b>素材</b>（會消失）。</li>
  <li>從素材的招式挑 1 招，放到主角<b>同一個部位</b>；如果那個部位主角還沒覺醒，就選要拿掉主角哪一招。</li>
  <li>看「傳承後長這樣」的預覽，確定了再按傳承（用 1 顆融合石）。</li></ol>
+ <div class="pgw"><div class="pgt"><b>例 1：主角同一個部位已經有招 → 直接換，不用選</b><br>素材的招「雷爪」在<b>尾巴</b>，主角的尾巴本來有「甩尾」</div>
+ <div class="pg"><div class="pc core"><small>頭飾</small><b>本命 🔒</b></div><div class="pc un"><small>眼</small><b>沒覺醒</b></div><div class="pc aw"><small>嘴</small><b>咬擊</b><i>保留</i></div><div class="pc aw"><small>背</small><b>暖毛</b><i>保留</i></div><div class="pc tgt"><small>尾巴</small><b>甩尾 → 雷爪</b><i>⬇ 新招放這裡</i></div><div class="pc un"><small>手腳</small><b>沒覺醒</b></div></div></div>
+ <div class="pgw"><div class="pgt"><b>例 2：主角同一個部位是空的 → 放進去會多一招，要選一招拿掉</b><br>素材的招「凝視」在<b>眼</b>，主角的眼沒覺醒；每隻怪最多 3 招，你選拿掉「暖毛」</div>
+ <div class="pg"><div class="pc core"><small>頭飾</small><b>本命 🔒</b></div><div class="pc tgt"><small>眼</small><b>沒覺醒 → 凝視</b><i>⬇ 新招放這裡</i></div><div class="pc aw"><small>嘴</small><b>咬擊</b><i>保留</i></div><div class="pc drop"><small>背</small><b>暖毛 → 沒覺醒</b><i>✖ 被拿掉</i></div><div class="pc aw"><small>尾巴</small><b>甩尾</b><i>保留</i></div><div class="pc un"><small>手腳</small><b>沒覺醒</b></div></div></div>
+ <div class="pgl"><span class="pc core">本命（不能換）</span><span class="pc aw">有招</span><span class="pc un">沒覺醒</span><span class="pc tgt">新招放這裡</span><span class="pc drop">被拿掉</span></div>
  主角的等級、進化都保留，每次數值 +5%，最多傳承 3 次。10% 機率傳過來的招升一級稀有度；素材屬性不同時，30% 機率得到<b>副屬性</b>。</li>
 <li><b>分解</b>：不要的怪分解成碎片，10 碎片自動換 1 顆融合石。隊伍裡的 3 隻不能分解。</li>
 </ul></details>
@@ -534,6 +545,20 @@ function inhApply(m,d,p,drop,luck){ // 直接改 m；luck=true 才擲幸運和�
  m.eq=(m.eq||[]).filter(q=>m.awake.includes(q));if(m.eq.length<2)m.eq=bestEq(m);
  if(luck&&d.el!==m.el&&!m.acc&&Math.random()<.3){m.acc=d.el;gotAcc=true}
  m.gen=(m.gen||0)+1;return{lucky,gotAcc,part}}
+function inhGrid(m,d,p,drop){ // 主角 6 個部位圖：新招放哪、哪招被拿掉
+ const was=m.awake.includes(p),cp=DEF[m.kind].core.pos;
+ const cell=q=>{const nm=posName(m.kind,q);
+  if(q===cp)return`<div class="pc core"><small>${nm}</small><b>本命 🔒</b><i>${DEF[m.kind].core.n}</i></div>`;
+  if(q===p)return`<div class="pc tgt"><small>${nm}</small><b>${was?m.parts[q].n:'沒覺醒'} → ${d.parts[p].n}</b><i>⬇ 新招放這裡</i></div>`;
+  if(drop&&q===drop&&!was)return`<div class="pc drop"><small>${nm}</small><b>${m.parts[q].n} → 沒覺醒</b><i>✖ 被拿掉</i></div>`;
+  if(m.awake.includes(q))return`<div class="pc aw"><small>${nm}</small><b>${m.parts[q].n}</b><i>保留</i></div>`;
+  return`<div class="pc un"><small>${nm}</small><b>沒覺醒</b></div>`};
+ const msg=was?`主角的「${posName(m.kind,p)}」本來就有招「${m.parts[p].n}」，新招會<b>直接換掉它</b>，不用選。`
+  :`主角的「${posName(m.kind,p)}」<b>還沒覺醒</b>（空的），新招放進去會多一招。但每隻怪最多 ${m.awake.length} 招，所以要<b>拿掉一招</b>：${drop?'你選了拿掉「'+m.parts[drop].n+'」。':'請在下面選 👇'}`;
+ return`<div class="pgw"><div class="pgt">📍 素材 <b>${d.name}</b> 的「${d.parts[p].n}」在<b>${posName(d.kind,p)}</b> → 一定放到主角 <b>${m.name}</b> 的<b>${posName(m.kind,p)}</b></div>
+ <div class="pg">${POSK.map(cell).join('')}</div>
+ <div class="pgl"><span class="pc core">本命（不能換）</span><span class="pc aw">有招</span><span class="pc un">沒覺醒</span><span class="pc tgt">新招放這裡</span><span class="pc drop">被拿掉</span></div>
+ <p class="pgm">${msg}</p></div>`}
 function inherit(m,d,p,drop){
  const r=inhApply(m,d,p,drop,true);box=box.filter(y=>y!==d);
  form=form.map(u=>getI(u)?u:null);for(let i=0;i<3;i++)if(form[i]==null)form[i]=box.find(y=>!form.includes(y.uid)).uid;
@@ -613,7 +638,7 @@ function fuseUI(){
   info=`<b>${m.name}</b> ← 從 <b>${d.name}</b> 挑 1 招（素材會消失）`;
   pickH='<div class="ipk"><div class="skh">① 要哪一招？</div>'+d.awake.map(p=>{const s0=d.parts[p],ok=inhOK(m,d,p);return`<button data-pk="${p}" class="${fPick===p?'on':''}" ${ok?'':'disabled'}>${skRow(posName(d.kind,p),s0,stats(m).atk,stats(m).spd)}${ok?'':'<small>主角這個位置是本命，不能換</small>'}</button>`}).join('')+'</div>';
   if(fPick){const was=m.awake.includes(fPick);if(was)fDrop=fPick;
-   pickH+='<div class="ipk"><div class="skh">② '+(was?'會換掉主角同位置的這招':'要拿掉主角哪一招？')+'</div>'+(was?`<button class="on" disabled>${skRow(posName(m.kind,fPick),m.parts[fPick],stats(m).atk,stats(m).spd)}</button>`:
+   pickH+=inhGrid(m,d,fPick,was?'':fDrop)+'<div class="ipk"><div class="skh">② '+(was?'會被換掉的招（同一個部位，不用選）':'主角這個部位是空的，要拿掉哪一招？')+'</div>'+(was?`<button class="on" disabled>${skRow(posName(m.kind,fPick),m.parts[fPick],stats(m).atk,stats(m).spd)}</button>`:
     m.awake.map(p=>`<button data-dr="${p}" class="${fDrop===p?'on':''}">${skRow(posName(m.kind,p),m.parts[p],stats(m).atk,stats(m).spd)}</button>`).join(''))+'</div>';
    if(fDrop){prev=JSON.parse(JSON.stringify(m));inhApply(prev,d,fPick,fDrop,false)}}}
  $('fuseV').innerHTML=`<div class="fhead"><b>融合石：${stones}</b><span class="hint">打過關卡可以拿融合石，每次傳承用 1 顆</span></div>
