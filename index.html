@@ -183,6 +183,7 @@ button.on{background:var(--gold);color:#2a1d00;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.btn.ready{animation:none;box-shadow:0 0 0 3px var(--gold)}.ban{transition:none}}
 details{margin-top:14px;background:var(--card);border-radius:14px;padding:10px 14px;box-shadow:0 0 0 1px var(--line)}
 summary{font-weight:900;cursor:pointer;min-height:28px}
+.howto details{margin-top:8px;padding:6px 12px;box-shadow:0 0 0 1px var(--line)}.howto>summary{font-size:17px}.howto li{margin:4px 0;line-height:1.55;font-weight:500}.howto li b{font-weight:900}.howto ol,.howto ul{padding-left:1.3em;margin:6px 0}
 details li{margin:3px 0;font-size:15px}
 details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}details.dsk>summary{font-weight:500;min-height:0}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
@@ -201,22 +202,52 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
 <div class="field" id="field"><canvas id="cv"></canvas><div id="ban" class="ban"></div><div id="ov" class="ov show"></div></div><div id="stickLo"></div></div>
 <div id="team" class="team"></div>
 </div>
-<details><summary>怎麼玩</summary><ul>
-<li>8 個屬性相剋（剋到 1.5 倍，被剋 0.67 倍）：<b>火</b>剋木、冰；<b>水</b>剋火、岩；<b>木</b>剋水、岩；<b>雷</b>剋水、冰；<b>岩</b>剋火、雷；<b>冰</b>剋木、雷。<b>光</b>和<b>暗</b>互剋（打對方都 1.5 倍），對其他 6 個屬性都是普通。</li>
-<li><b>傳承</b>：選主角＋素材，從素材挑 1 招放到主角同一個位置（素材會消失）。主角等級、進化保留，數值 +5%，最多 3 次。10% 機率傳過來的招升一級稀有度。</li>
-<li>素材屬性不同時，傳承有 30% 機率讓主角得到<b>副屬性</b>（名字旁的小圓圈）。被打的時候兩個屬性的倍率相乘，可能更耐打，也可能更怕某個屬性。</li>
-<li>每隻怪有 6 個部位：頭飾、眼、嘴、背、尾巴、手腳。<b>本命部位</b>固定，另外 3 個部位隨機<b>覺醒</b>變成招式。出戰前從 3 招選 2 招帶進關卡。</li>
-<li>技能說明裡的傷害、回血、護盾數字是「攻擊力 × 倍率」，實際還會受到防禦、暴擊、相剋影響。</li>
-<li><b>等級和進化</b>：打完關卡上場的怪都拿經驗（過關拿比較多，倒下的拿一半），每升 1 級數值 +4%，最高 Lv 20。到 <b>Lv 10 可以進化</b>：改名、變大、數值再 +15%，而且多覺醒 1 個部位（招式選擇變多）。融合出的孩子等級是父母較高那隻的一半，進化不會遺傳。</li>
-<li>技能說明的用語：<b>前排</b>＝最前面的敵人；<b>最多血</b>＝血最多的敵人（有王先打王）；<b>殘血</b>＝血量比例最低的；<b>全體 各 N</b>＝每隻 N；右邊的秒數是冷卻；名字旁的小圓點顏色是稀有度。</li>
-<li>狀態說明：<b>暈／定身／凍結</b>：敵人不能動也不能攻擊。<b>打斷</b>：取消王的蓄力重擊（只有定身、凍結類可以）。<b>變慢</b>：敵人移動和攻擊速度減半（敵人身上出現藍圈）。<b>破防</b>：敵人受到的傷害 +30%（粉紅箭頭）。<b>加速</b>：我方技能冷卻轉 1.5 倍快。<b>護盾</b>：先扣護盾再扣血。<b>無敵</b>：完全不受傷。</li>
+<details class="howto"><summary>📘 怎麼玩</summary>
+<details open><summary>🎮 先看這裡：遊戲流程</summary><ol>
+<li><b>排隊伍</b>：在「戰鬥」頁選 3 隻怪，排成後排／中排／前排。敵人會先打<b>前排</b>，所以耐打的放前面。</li>
+<li><b>打關卡</b>：普攻和本命技會自動放；每隻怪帶 2 招特殊技，下面的按鈕轉完一圈發亮就能按。</li>
+<li><b>拿獎勵</b>：過關拿 💎鑽石、融合石、新怪物和經驗。</li>
+<li><b>變強</b>：升級、進化，或用「傳承」把別隻怪的好招給主力。</li>
+<li><b>挑戰</b>：無盡試煉、PvP、和朋友一起玩塔防，衝排行榜。</li>
+</ol></details>
+<details><summary>⚔ 戰鬥</summary><ul>
 <li>敵人一定先打<b>前排</b>，前排倒了才打中排，再來後排。</li>
-<li>普攻和本命技自動放。下面的彩色按鈕是帶進來的 2 招，轉完一圈發亮就能按。</li>
-<li>王每隔一陣子會<b>蓄力全體重擊</b>，看到紅字警告時開全隊護盾、無敵，或用定身招<b>打斷</b>。王血量剩一半會<b>換屬性</b>。</li>
-<li>能力值：<b>攻</b>決定技能傷害、<b>防</b>減少受到的傷害、<b>速</b>越高自動技能放越快、<b>暴</b>是打出 1.5 倍傷害的機率。</li>
-<li>怪物沒有稀有度，只有<b>特殊技</b>有稀有度：<b style="color:#8a949a">普通</b>、<b style="color:#3a86ff">稀有</b>、<b style="color:#8a4fff">史詩</b>、<b style="color:#e0a800">傳說</b>。</li>
-<li>開「自動」後，特殊技 CD 一好就會放（補血是有人受傷就放），不會幫你挑時機。</li>
+<li>出戰前，每隻怪從覺醒的招式裡選 <b>2 招</b>帶進關卡（上方黃色的就是帶進去的）。</li>
+<li>開「自動」：特殊技冷卻一好就放（補血是有人受傷才放），不會幫你挑時機。</li>
+<li><b>王</b>每隔一陣子會蓄力全體重擊：看到紅字警告，就開全隊護盾、無敵，或用定身／冰凍招<b>打斷</b>。王血量剩一半會<b>換屬性</b>。</li>
 </ul></details>
+<details><summary>🐾 怪物和技能</summary><ul>
+<li>每隻怪有 6 個部位（頭飾、眼、嘴、背、尾巴、手腳）。<b>本命部位</b>固定（自動放的本命技），另外 3 個部位<b>覺醒</b>變成特殊技。</li>
+<li>特殊技有稀有度（名字旁的小圓點）：<b style="color:#8a949a">普通</b>、<b style="color:#3a86ff">稀有</b>、<b style="color:#8a4fff">史詩</b>、<b style="color:#e0a800">傳說</b>。怪物本身沒有稀有度。</li>
+<li>能力值：<b>攻</b>＝技能傷害、<b>防</b>＝少受傷害、<b>速</b>＝自動技能放得快、<b>暴</b>＝打出 1.5 倍傷害的機率。</li>
+<li>技能圖示：🎯單體 💥全體 🛡護盾 💚補血 😵暈 🐢變慢 ❄冰凍 🔻破防 ⚡加速。想看實際數字，按上面的「📖 看詳細數值」。</li>
+<li>詳細數值裡的數字是「攻擊力 × 倍率」，實際還會受防禦、暴擊、相剋影響。<b>前排</b>＝最前面的敵人、<b>最多血</b>＝血最多的（有王先打王）、<b>殘血</b>＝血量比例最低的。</li>
+<li>狀態：<b>暈／定身／凍結</b>＝不能動也不能攻擊；<b>變慢</b>＝移動和攻擊速度減半（藍圈）；<b>破防</b>＝受到傷害 +30%（粉紅箭頭）；<b>加速</b>＝我方冷卻快 1.5 倍；<b>護盾</b>＝先扣盾再扣血；<b>無敵</b>＝完全不受傷。</li>
+</ul></details>
+<details><summary>📈 讓怪物變強</summary><ul>
+<li><b>升級</b>：打完關卡上場的怪都拿經驗（倒下的拿一半）。每升 1 級數值 +4%，最高 Lv 20。</li>
+<li><b>進化</b>：到 Lv 10 可以進化：改名、變大、數值 +15%，還會多覺醒 1 招。</li>
+<li><b>傳承</b>（「背包・融合」頁）：
+ <ol><li>點一隻當<b>主角</b>（會留下），再點一隻當<b>素材</b>（會消失）。</li>
+ <li>從素材的招式挑 1 招，放到主角<b>同一個部位</b>；如果那個部位主角還沒覺醒，就選要拿掉主角哪一招。</li>
+ <li>看「傳承後長這樣」的預覽，確定了再按傳承（用 1 顆融合石）。</li></ol>
+ 主角的等級、進化都保留，每次數值 +5%，最多傳承 3 次。10% 機率傳過來的招升一級稀有度；素材屬性不同時，30% 機率得到<b>副屬性</b>。</li>
+<li><b>分解</b>：不要的怪分解成碎片，10 碎片自動換 1 顆融合石。隊伍裡的 3 隻不能分解。</li>
+</ul></details>
+<details><summary>🔥 屬性相剋</summary><ul>
+<li>剋到傷害 1.5 倍，被剋 0.67 倍。</li>
+<li><b>火</b>剋木、冰｜<b>水</b>剋火、岩｜<b>木</b>剋水、岩｜<b>雷</b>剋水、冰｜<b>岩</b>剋火、雷｜<b>冰</b>剋木、雷</li>
+<li><b>光</b>和<b>暗</b>互剋（打對方都 1.5 倍），對其他 6 個屬性都是普通。</li>
+<li><b>副屬性</b>（名字旁的小圓圈）：被打時兩個屬性的倍率相乘，可能更耐打，也可能更怕某個屬性。</li>
+</ul></details>
+<details><summary>🏆 其他玩法</summary><ul>
+<li><b>無盡試煉</b>（第 4 關後解鎖）：波數無限，每 5 波一隻王，比誰撐最久，成績上網路排行榜。每撐 3 波得 1 顆融合石。</li>
+<li><b>PvP</b>：回合制對戰，每回合直接選招。贏了 💎30＋融合石 2 顆。</li>
+<li><b>抽獎</b>：1 抽 💎100、10 連 💎900，可以抽到新怪物。</li>
+<li><b>塔防</b>（1～3 人連線）：大家守同一個基地。打怪賺金幣，升級自己的怪、蓋輔助塔幫隊友，也能送金幣給隊友。</li>
+<li><b>排行榜</b>：看無盡試煉的全服名次和自己的排名。</li>
+</ul></details>
+</details>
 <p class="note">角色、數值都是試玩用的暫定內容，不是正式設計。</p>
 </div>
 <script>
