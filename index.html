@@ -144,7 +144,13 @@ button.on{background:var(--gold);color:#2a1d00;box-shadow:none}
 .rkme{display:grid;gap:8px;background:var(--card);border-radius:12px;padding:12px 14px;box-shadow:0 0 0 1px var(--line)}
 .rkbig{font-size:34px;font-weight:900;line-height:1.1}.rkbig b{color:#e0a800;font-size:44px}
 .rkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rkrow input{font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;width:12em;max-width:100%}
-#rankV h3{font-size:16px;margin:16px 0 4px}.lbt .gap td{text-align:center;color:var(--mute)}
+#rankV h3,#tdBody h3{font-size:16px;margin:16px 0 4px}
+.field.tdmode .ov{display:none!important}#tdStage .field{width:min(100%,96vh);margin:0 auto 8px}
+.tdbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.tdbig{font-size:22px;font-weight:900}
+.tdcode{font-size:40px;font-weight:900;letter-spacing:.12em;line-height:1}
+.tdpl{display:grid;gap:6px;margin:8px 0}.tdpl>div{background:var(--card);border-radius:10px;padding:6px 10px;box-shadow:0 0 0 1px var(--line);border-left:6px solid var(--c)}
+.tdme{display:flex;flex-wrap:wrap;gap:6px}.tdme button.on{outline:3px solid #ffc93c}
+#tdCode{font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;width:7em}.lbt .gap td{text-align:center;color:var(--mute)}
 #fuseV{display:grid;gap:10px}#fuseV[hidden],#battleV[hidden]{display:none}
 .fhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:17px}
 .fslots{display:flex;align-items:center;gap:8px}.fs{flex:1;min-height:52px;display:grid;place-items:center;border-radius:12px;border:2px dashed var(--line);font-weight:900;text-align:center;padding:4px}
@@ -179,8 +185,8 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
 <div class="wrap">
 <h1>元素馴獸師（試玩）</h1>
 <p class="sub">每隻怪有 6 個部位，本命部位固定，另外隨機 3 個部位「覺醒」變成招式。打關卡拿融合石和新怪物，到「背包・融合」把兩隻怪融合，部位會遺傳。</p>
-<div class="tabs"><button id="tabB" class="on">戰鬥</button><button id="tabF">背包・融合</button><button id="tabP">PvP</button><button id="tabG">抽獎</button><button id="tabR">排行榜</button></div>
-<div id="fuseV" hidden></div><div id="gachaV" hidden></div><div id="rankV" hidden></div><div id="pvpV" hidden><div id="pvStage" hidden></div><div id="pvBody"></div></div>
+<div class="tabs"><button id="tabB" class="on">戰鬥</button><button id="tabF">背包・融合</button><button id="tabP">PvP</button><button id="tabG">抽獎</button><button id="tabT">塔防</button><button id="tabR">排行榜</button></div>
+<div id="fuseV" hidden></div><div id="gachaV" hidden></div><div id="rankV" hidden></div><div id="tdV" hidden><div id="tdStage"></div><div id="tdBody"></div></div><div id="pvpV" hidden><div id="pvStage" hidden></div><div id="pvBody"></div></div>
 <div id="battleV">
 <div class="bstick"><div class="hud"><span id="wv">準備中</span><span id="nx"></span><span class="sp"></span><button class="go" id="goB" hidden>開始</button><button id="autoB">自動：關</button><button id="spdB">1x</button></div>
 <div class="field" id="field"><canvas id="cv"></canvas><div id="ban" class="ban"></div><div id="ov" class="ov show"></div></div><div id="stickLo"></div></div>
@@ -508,10 +514,10 @@ function card(x,cls,attr){const s=stats(x),d=DEF[x.kind];return`<button class="r
  <div class="un">沒覺醒：${slots(x.kind).filter(p=>!x.awake.includes(p)).map(p=>x.parts[p].part).join('、')}</div>${d.weak?`<div class="weak">缺點：${d.weak}</div>`:''}</button>`}
 
 function showTab(tb){
- tab=tb;$('tabB').classList.toggle('on',tb==='battle');$('tabF').classList.toggle('on',tb==='fuse');$('tabP').classList.toggle('on',tb==='pvp');$('tabG').classList.toggle('on',tb==='gacha');$('tabR').classList.toggle('on',tb==='rank');
- $('battleV').hidden=tb!=='battle';$('fuseV').hidden=tb!=='fuse';$('pvpV').hidden=tb!=='pvp';$('gachaV').hidden=tb!=='gacha';$('rankV').hidden=tb!=='rank';
- const fd=$('field');if(tb==='pvp'){$('pvStage').appendChild(fd);fd.classList.add('pvmode')}else if(fd.classList.contains('pvmode')){fHome.p.insertBefore(fd,fHome.n);fd.classList.remove('pvmode')}
- if(tb==='fuse')fuseUI();else if(tb==='pvp')pvUI();else if(tb==='gacha')gachaUI();else if(tb==='rank'){rankUI();rankLoad()}else if(state!=='play')setup();
+ tab=tb;$('tabB').classList.toggle('on',tb==='battle');$('tabF').classList.toggle('on',tb==='fuse');$('tabP').classList.toggle('on',tb==='pvp');$('tabG').classList.toggle('on',tb==='gacha');$('tabR').classList.toggle('on',tb==='rank');$('tabT').classList.toggle('on',tb==='td');
+ $('battleV').hidden=tb!=='battle';$('fuseV').hidden=tb!=='fuse';$('pvpV').hidden=tb!=='pvp';$('gachaV').hidden=tb!=='gacha';$('rankV').hidden=tb!=='rank';$('tdV').hidden=tb!=='td';
+ const fd=$('field');fd.classList.remove('pvmode','tdmode');if(tb==='pvp'){$('pvStage').appendChild(fd);fd.classList.add('pvmode')}else if(tb==='td'){$('tdStage').appendChild(fd);fd.classList.add('tdmode')}else if(fd.parentNode!==fHome.p){fHome.p.insertBefore(fd,fHome.n)}
+ if(tb==='fuse')fuseUI();else if(tb==='pvp')pvUI();else if(tb==='gacha')gachaUI();else if(tb==='rank'){rankUI();rankLoad()}else if(tb==='td'){tdUI();if(!TD.coop)tdCoopLoad()}else if(state!=='play')setup();
 }
 function fmsg(t){const m=$('fmsg');if(m)m.textContent=t}
 // ---------- 分解：把不要的怪換成碎片，10 碎片 = 1 融合石；隊伍裡的 3 隻不能分解 ----------
@@ -867,6 +873,7 @@ function scene(){
  cx.font='700 13px "Noto Sans TC",sans-serif';cx.textAlign='center';heroes.forEach(h=>{cx.fillStyle='rgba(255,255,255,.75)';cx.fillText(POS[h.slot],h.x,H-60)});
 }
 function render(){
+ if(tab==='td'){tdRender();return}
  if(tab==='pvp'&&PV){pvRender();return}
  const s=cv.width/W;cx.setTransform(s,0,0,s,0,0);
  if(shake>0)cx.translate((Math.random()-.5)*shake*24,(Math.random()-.5)*shake*16);
@@ -880,6 +887,281 @@ function render(){
   else{cx.font=`900 ${f.big?24:17}px "Noto Sans TC",sans-serif`;cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.7)';const y=f.y-p*30;cx.strokeText(f.txt,f.x,y);cx.fillStyle=f.c;cx.fillText(f.txt,f.x,y)}
   cx.globalAlpha=1}
 }
+// ---------- 連線塔防（1～3 人、波次制、共同基地）----------
+// 確定性模擬：固定步長＋種子亂數，每台電腦自己算、結果一樣；網路只傳隊伍、佈陣、每波鎖定的站位（Firestore rooms/房號）
+/*TDSIM-START*/
+const TDV=1,TDT=1/30,TDR=190,TDBASE=20,TDPREP=20,TDCOL=['#4da3ff','#ff6fb5','#ffd23c'];
+const TDPATH=[[830,70],[640,70],[640,320],[420,320],[420,90],[200,90],[200,300],[70,300]];
+const TDSLOT=[[730,150],[700,250],[760,340],[530,150],[530,250],[530,375],[320,170],[320,260],[310,370],[110,95],[115,200],[130,375]];
+const TDSEG=[];let TDLEN=0;
+for(let i=1;i<TDPATH.length;i++){const a=TDPATH[i-1],b=TDPATH[i],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.sqrt(dx*dx+dy*dy);TDSEG.push({a,dx,dy,l,s:TDLEN});TDLEN+=l}
+const tdAt=d=>{for(const g of TDSEG)if(d<=g.s+g.l){const q=(d-g.s)/g.l;return[g.a[0]+g.dx*q,g.a[1]+g.dy*q]}const z=TDPATH[TDPATH.length-1];return[z[0],z[1]]};
+const tdRng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let q=Math.imul(a^a>>>15,1|a);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296}};
+let TDHP=[.8,1.05,1.3],TDCNT=[1.3,1.9,2.5],TDBOSS=.3; // 敵人血量、數量倍率（依玩家數 1～3）、王血量倍率
+let TDVIS=false,TDFX=[];
+function tdWave(i,R,np){
+ const pk=a=>a[R()*a.length|0],k=Math.min(.6,i*.03),n=Math.round(Math.min(7,3+(i/3|0))*TDCNT[np-1]),q=[];
+ for(let j=0;j<n;j++){const el=pk(ELS),r=R();q.push({el,type:r<k*.4?'armor':r<k*.7?'heal':r<k?'split':''})}
+ if(i%5===4){const b=pk(ELS);let sw=pk(ELS);while(sw===b)sw=pk(ELS);q.splice(1,0,{el:b,boss:1,swEl:sw,bhp:i>=19?.8:.6})}
+ return q}
+const tdOrder=room=>Object.keys((room&&room.pl)||{}).sort((a,b)=>(room.pl[a].j-room.pl[b].j)||(a<b?-1:1));
+function tdPlace(room,pos){ // 每隻怪站哪一格；沒放或撞到別人的，依序補空格
+ const out=[],used=new Set();
+ tdOrder(room).forEach((u,oi)=>{const want=(pos&&pos[u])||[];(room.pl[u].k||[]).forEach((pf,j)=>{let sl=want[j];
+  if(!(Number.isInteger(sl)&&sl>=0&&sl<TDSLOT.length)||used.has(sl))sl=-1;else used.add(sl);out.push({u,oi,j,pf,sl})})});
+ for(const m of out)if(m.sl<0){for(let i=0;i<TDSLOT.length;i++)if(!used.has(i)){m.sl=i;used.add(i);break}}
+ return out}
+function tdNew(room,n,base,pos){
+ const R=tdRng((room.seed+Math.imul(n+1,40503))>>>0),np=Math.max(1,Math.min(3,tdOrder(room).length));
+ const ms=tdPlace(room,pos).map(o=>{const p=o.pf,sp=p.spd||100,xy=TDSLOT[o.sl];
+  const auto=[{n:p.nm.n,k:'hit',p:p.nm.p,cd:1.3},{...p.core,core:1}].map(s=>({...s,cd:s.cd*100/sp,t:s.cd*(.3+R()*.4)}));
+  return{u:o.u,oi:o.oi,j:o.j,sl:o.sl,x:xy[0],y:xy[1],id:p.kind,name:p.name,el:p.el,acc:p.acc,evo:p.evo,lv:p.lv,atk:p.atk,crit:p.crit,spd:sp,
+   auto,sp:(p.sp||[]).map(s=>({...s,t:s.cd*.4})),stun:0,guard:0,haste:0,healed:0,hit:0,dmg:0}});
+ return{n,base,np,R,SC:.7*(1+.035*n),ms,en:[],q:tdWave(n,R,np),spT:.5,tt:0,end:'',leak:0}}
+function tdSpawn(S,o,d0){
+ const lv=S.n+1,hm=TDHP[S.np-1];
+ if(o.boss){const hp=Math.round(4200*S.SC*(o.bhp||1)*hm*TDBOSS);S.en.push({el:o.el,boss:1,swEl:o.swEl,hp,max:hp,def:30,d:0,spd:30,r:o.bhp<1?36:46,stun:0,slow:0,vul:0,chg:11,warned:0,hit:0,ph:S.R()*6,x:TDPATH[0][0],y:TDPATH[0][1]});return}
+ let hp=(160+50*lv)*S.SC*hm,def=10,r=22;
+ if(o.type==='armor'){hp*=1.2;def=90}if(o.type==='heal')hp*=.9;if(o.type==='split'){hp*=1.1;r=25}if(o.type==='mini'){hp=o.hp;r=14}
+ hp=Math.round(hp);const d=d0||0,xy=tdAt(d);
+ S.en.push({el:o.el,type:o.type,hp,max:hp,def,d,spd:55+S.R()*15,r,stun:0,slow:0,vul:0,ht:4,hit:0,ph:S.R()*6,x:xy[0],y:xy[1]})}
+function tdDmg(S,m,e,p,nodef,crit){
+ const cr=crit||S.R()*100<m.crit,mu=mult(m.el,e.el),v=Math.max(1,Math.round(m.atk*p*(cr?1.5:1)*mu*(e.vul>0?1.3:1)*(nodef?1:100/(100+e.def))));
+ m.dmg+=Math.min(v,Math.max(0,e.hp));e.hp-=v;e.hit=.12;
+ if(TDVIS)TDFX.push({k:'txt',x:e.x+(Math.random()*16-8),y:e.y-e.r*1.3,txt:(cr?'暴 ':'')+v+(mu>1?' 剋!':''),c:mu>1?'#ffe15a':cr?'#ffb347':mu<1?'#b8c4c9':'#fff',big:mu>1||cr,t:0,life:.8});
+ if(e.boss&&e.swEl&&!e.sw&&e.hp>0&&e.hp<e.max/2){e.sw=1;e.el=e.swEl;if(TDVIS)banner('王變成'+EL[e.el].n+'屬性了！',1)}}
+function tdCast(S,m,s){
+ const R2=TDR*TDR,L=S.en.filter(e=>{const dx=e.x-m.x,dy=e.y-m.y;return e.hp>0&&dx*dx+dy*dy<=R2});
+ if(!L.length)return false;
+ const first=L.reduce((a,b)=>b.d>a.d?b:a),boss=L.find(e=>e.boss),big=boss||L.reduce((a,b)=>b.hp>a.hp?b:a),C=EL[m.el].c;
+ const ring=(c,R)=>{if(TDVIS)TDFX.push({k:'ring',x:m.x,y:m.y-10,c,R,t:0,life:.45})},bolt=(e,c,wd)=>{if(TDVIS)TDFX.push({k:'bolt',x1:m.x,y1:m.y-22,x2:e.x,y2:e.y-e.r*.5,c,wd,t:0,life:.18})};
+ const all=fn=>{L.forEach(fn);ring(C,TDR)},intr=()=>{if(boss&&boss.chg<=3){boss.chg=11;boss.warned=0;if(TDVIS)banner('打斷了王的蓄力！')}};
+ switch(s.k){
+  case'big':tdDmg(S,m,big,s.p);bolt(big,C,10);return true;
+  case'focus':tdDmg(S,m,big,s.p,false,true);bolt(big,'#ffe15a',10);return true;
+  case'exec':{const e=L.reduce((a,b)=>b.hp/b.max<a.hp/a.max?b:a);tdDmg(S,m,e,s.p*(e.hp<e.max/2?2:1));bolt(e,C,8);return true}
+  case'aoe':all(e=>tdDmg(S,m,e,s.p));return true;
+  case'blaze':all(e=>tdDmg(S,m,e,s.p,true));return true;
+  case'steam':all(e=>{tdDmg(S,m,e,s.p);e.stun=Math.max(e.stun,1)});return true;
+  case'root':intr();all(e=>{tdDmg(S,m,e,s.p);e.stun=Math.max(e.stun,e.boss?1.5:2.5)});return true;
+  case'freeze':intr();all(e=>{tdDmg(S,m,e,s.p);e.stun=Math.max(e.stun,e.boss?2:4)});return true;
+  case'slowAll':all(e=>{tdDmg(S,m,e,s.p);e.slow=Math.max(e.slow,s.core?2.5:4)});return true;
+  case'defDown':all(e=>{e.vul=Math.max(e.vul,s.p)});return true;
+  case'stunOne':tdDmg(S,m,first,s.p);first.stun=Math.max(first.stun,first.boss?.6:1.2);bolt(first,'#8be36b',4);return true;
+  case'slowOne':tdDmg(S,m,first,s.p);first.slow=Math.max(first.slow,3);bolt(first,'#bfe8ff',4);return true;
+  case'bash':tdDmg(S,m,first,s.p);m.guard=Math.max(m.guard,4);bolt(first,C,6);return true;
+  case'selfShield':m.guard=Math.max(m.guard,6);return true;
+  case'teamShield':S.ms.forEach(x=>{x.guard=Math.max(x.guard,5)});ring('#7fd0ff',80);return true;
+  case'inv':S.ms.forEach(x=>{x.guard=Math.max(x.guard,s.p+3)});ring('#ffd23c',90);return true;
+  case'haste':S.ms.forEach(x=>{x.haste=Math.max(x.haste,s.p)});ring('#ffe15a',80);return true;
+  case'healAll':case'spring':if(!m.healed&&S.base<TDBASE){m.healed=1;S.base++;if(TDVIS)banner('基地 +1 血')}else{tdDmg(S,m,first,s.p*.5);bolt(first,C,4)}return true;
+  default:tdDmg(S,m,first,s.k==='hit'?s.p:s.p*.6);bolt(first,C,s.core?5:3);return true; // 普攻、本命、補自己的招（塔防裡改成小傷害）
+ }}
+function tdStep(S){
+ const dt=TDT;S.tt+=dt;
+ if(S.q.length){S.spT-=dt;if(S.spT<=0){tdSpawn(S,S.q.shift());S.spT=.8}}
+ for(const m of S.ms){m.hit=Math.max(0,m.hit-dt);m.guard=Math.max(0,m.guard-dt);m.haste=Math.max(0,m.haste-dt);
+  if(m.stun>0){m.stun=Math.max(0,m.stun-dt);continue}
+  const hd=m.haste>0?dt*1.5:dt;
+  for(const s of m.auto){s.t-=hd;if(s.t<=0)s.t=tdCast(S,m,s)?s.cd:.2}
+  for(const s of m.sp){s.t-=hd;if(s.t<=0)s.t=tdCast(S,m,s)?s.cd:.2}}
+ for(const e of S.en){e.hit=Math.max(0,e.hit-dt);e.vul=Math.max(0,e.vul-dt);e.slow=Math.max(0,e.slow-dt);
+  if(e.stun>0){e.stun=Math.max(0,e.stun-dt);continue}
+  if(e.type==='heal'){e.ht-=dt;if(e.ht<=0){e.ht=4;for(const o of S.en){const dx=o.x-e.x,dy=o.y-e.y;if(o.hp>0&&dx*dx+dy*dy<14400)o.hp+=Math.round(Math.min(o.max*.08,o.max-o.hp))}
+   if(TDVIS)TDFX.push({k:'ring',x:e.x,y:e.y-e.r*.6,c:'#6dffa0',R:60,t:0,life:.4})}}
+  e.d+=e.spd*dt*(e.slow>0?.5:1);const xy=tdAt(e.d);e.x=xy[0];e.y=xy[1];
+  if(e.d>=TDLEN){S.base-=e.boss?5:1;e.hp=0;e.gone=1;S.leak++;if(TDVIS){banner(e.boss?'王衝進基地了！-5':'有敵人跑進基地！-1',1);shake=.3}continue}
+  if(e.boss){e.chg-=dt;if(e.chg<=3&&!e.warned){e.warned=1;if(TDVIS)banner('王在蓄力！3 秒後全場暈 2 秒',1)}
+   if(e.chg<=0){e.chg=11;e.warned=0;S.ms.forEach(m=>{if(m.guard<=0)m.stun=Math.max(m.stun,2)});if(TDVIS){shake=.5;banner('王的重擊！沒護盾的都暈了',1)}}}}
+ const born=[];
+ S.en=S.en.filter(e=>{if(e.hp>0)return true;if(TDVIS&&!e.gone)TDFX.push({k:'poof',x:e.x,y:e.y-e.r*.5,c:EL[e.el].c,R:e.r,t:0,life:.45});
+  if(e.type==='split'&&!e.gone)born.push({el:e.el,type:'mini',hp:Math.round(e.max*.35),d:Math.max(0,e.d-12)},{el:e.el,type:'mini',hp:Math.round(e.max*.35),d:e.d+12});return false});
+ born.forEach(o=>tdSpawn(S,o,o.d));
+ if(S.base<=0){S.base=0;S.end='lose'}else if(!S.q.length&&!S.en.length)S.end='clear'}
+/*TDSIM-END*/
+let TD={ph:'none',rid:'',room:null,un:null,n:0,base:TDBASE,S:null,acc:0,spd:1,prepT:0,sel:-1,pos:null,msg:'',busy:false,posT:0,coop:null,code:'',rw:'',wv:0,hudT:0};
+const tdNick=()=>Array.from(nickGet().trim()).slice(0,12).join('');
+function tdProf(x){const s=stats(x),d=DEF[x.kind];x.eq=(x.eq||[]).filter(p=>x.awake.includes(p));if(x.eq.length<2)x.eq=bestEq(x);
+ const sk=o=>({n:o.n,k:o.k,p:o.p,cd:o.cd,r:o.r||''});
+ return{kind:x.kind,name:x.name,el:x.el,acc:x.acc||null,lv:lvOf(x),evo:x.evo?1:0,atk:s.atk,spd:s.spd,crit:s.crit,nm:{n:d.nm.n,p:d.nm.p},core:sk(d.core),sp:x.eq.map(p=>sk(x.parts[p]))}}
+const tdErr=e=>'（'+escH(e&&(e.code||e.message)||e)+'）';
+function tdMsg(m){TD.msg=m;tdUI()}
+async function tdCreate(){
+ if(!tdNick())return tdMsg('先在上面填暱稱。');tdMsg('建立房間中…');
+ try{const{db,fs,uid}=await fbInit(),k=form.map(u=>tdProf(getI(u)));
+  for(let i=0;i<8;i++){const rid=String(1000+Math.floor(Math.random()*9000)),ref=fs.doc(db,'rooms',rid);
+   const ok=await fs.runTransaction(db,async tx=>{const d=await tx.get(ref);
+    if(d.exists()){const r=d.data(),at=r.at&&r.at.toMillis?r.at.toMillis():0;if(r.st!=='over'&&Date.now()-at<3*3600e3)return false}
+    tx.set(ref,{v:TDV,host:uid,st:'lobby',at:fs.serverTimestamp(),seed:0,pl:{[uid]:{n:tdNick(),j:0,k}},pos:{},rd:{},g:{},res:null});return true});
+   if(ok)return tdEnter(rid)}
+  tdMsg('房號一直撞到，請再按一次。')}catch(e){tdMsg('建立失敗'+tdErr(e))}}
+async function tdJoin(rid){
+ rid=String(rid||'').trim();if(!/^\d{4}$/.test(rid))return tdMsg('房號是 4 個數字。');if(!tdNick())return tdMsg('先在上面填暱稱。');tdMsg('加入中…');
+ try{const{db,fs,uid}=await fbInit(),ref=fs.doc(db,'rooms',rid),k=form.map(u=>tdProf(getI(u)));
+  const err=await fs.runTransaction(db,async tx=>{const d=await tx.get(ref);if(!d.exists())return'找不到這個房間。';const r=d.data();
+   if(r.pl&&r.pl[uid])return'';
+   if(r.v!==TDV)return'你和房主的遊戲版本不同，兩邊都重新整理頁面再試。';
+   if(r.st!=='lobby')return'這個房間已經開始或結束了。';
+   const ks=Object.keys(r.pl||{});if(ks.length>=3)return'房間滿了（最多 3 人）。';
+   tx.update(ref,{['pl.'+uid]:{n:tdNick(),j:Math.max(-1,...ks.map(u=>r.pl[u].j))+1,k}});return''});
+  if(err)return tdMsg(err);tdEnter(rid)}catch(e){tdMsg('加入失敗'+tdErr(e))}}
+async function tdEnter(rid){
+ const{db,fs}=await fbInit();if(TD.un)TD.un();
+ Object.assign(TD,{rid,room:null,ph:'wait',n:0,base:TDBASE,S:null,pos:null,sel:-1,msg:'',busy:false,rw:''});
+ try{localStorage.setItem('ets-td',rid)}catch(e){}
+ TD.un=fs.onSnapshot(fs.doc(db,'rooms',rid),d=>tdOnRoom(d.exists()?d.data():null),e=>tdMsg('連線中斷'+tdErr(e)));tdUI()}
+function tdOnRoom(r){
+ if(TD.ph==='none')return;TD.room=r;
+ if(!r||!r.pl||!r.pl[fbUid]){tdLeaveLocal(r?'你已經不在這個房間了。':'房間不見了。');return}
+ if(!TD.pos){const p=r.pos&&r.pos[fbUid];TD.pos=p?[...p]:[-1,-1,-1]}
+ if(r.st==='lobby')TD.ph='lobby';
+ else if(TD.ph==='wait'||TD.ph==='lobby')return tdBegin(r);
+ else if(TD.ph==='prep'&&r.g&&r.g[TD.n])return tdFight();
+ tdUI()}
+function tdBegin(r){ // 開打；中途重新整理回來的話，已經打完的波數直接算完（不顯示）
+ TD.n=0;TD.base=TDBASE;TD.S=null;TDVIS=false;
+ while(r.g&&r.g[TD.n]&&r.g[TD.n+1]){const S=tdNew(r,TD.n,TD.base,r.g[TD.n]);while(!S.end)tdStep(S);if(S.end==='lose'){TD.base=0;break}TD.base=S.base;TD.n++}
+ if(TD.base<=0)return tdOver(TD.n);
+ if(r.st==='over'&&!(r.g&&r.g[TD.n]))return tdOver(r.res?r.res.wv:TD.n);
+ if(r.g&&r.g[TD.n])tdFight();else tdPrep()}
+function tdPrep(){TD.ph='prep';TD.S=null;TDFX=[];TD.sel=-1;TD.prepT=TD.n===0?30:TDPREP;banner(`第 ${TD.n+1} 波：佈陣時間`+(TD.n%5===4?'（王要來了！）':''),TD.n%5===4);tdUI()}
+function tdFight(){const r=TD.room;TD.S=tdNew(r,TD.n,TD.base,r.g[TD.n]);TD.ph='fight';TD.acc=0;TDFX=[];banner(`第 ${TD.n+1} 波開始！`);tdUI()}
+function tdWaveEnd(){const S=TD.S;if(S.end==='lose'){TD.base=0;return tdOver(TD.n)}
+ TD.base=S.base;TD.last=S.ms.map(m=>({u:m.u,name:m.name,dmg:m.dmg,oi:m.oi}));TD.n++;
+ if(TD.room.g&&TD.room.g[TD.n])tdFight();else tdPrep()}
+async function tdOver(wv){
+ TD.ph='over';TD.wv=wv;TD.S=null;const r=TD.room,key=TD.rid+'-'+r.seed;let aw='';
+ try{aw=localStorage.getItem('ets-tdaw')||''}catch(e){}
+ if(aw!==key){const st=Math.floor(wv/3),ex=10+wv*6,gw=wv*3;stones+=st;gem+=gw;form.forEach(u=>{const x=getI(u);if(x)gainExp(x,ex)});save();
+  try{localStorage.setItem('ets-tdaw',key)}catch(e){}TD.rw=`獲得：💎 ${gw}・融合石 ×${st}・你的隊伍經驗 +${ex}`}
+ else TD.rw='（這場的獎勵已經領過了）';
+ tdUI();
+ if(r.host===fbUid)try{const{db,fs}=await fbInit(),ref=fs.doc(db,'rooms',TD.rid);
+  await fs.runTransaction(db,async tx=>{const x=(await tx.get(ref)).data();if(!x||x.st==='over'||x.host!==fbUid)return;tx.update(ref,{st:'over',res:{wv}})});
+  const dt=new Date(),us=tdOrder(r);
+  await fs.setDoc(fs.doc(db,'coop',key),{names:Array.from(us.map(u=>r.pl[u].n).join('、')).slice(0,60).join(''),wv,n:us.length,d:(dt.getMonth()+1)+'/'+dt.getDate(),t:fs.serverTimestamp()})
+ }catch(e){TD.msg='合作排行榜上傳失敗'+tdErr(e)}
+ tdCoopLoad()}
+async function tdCoopLoad(){
+ try{const{db,fs}=await fbInit(),sn=await fs.getDocs(fs.query(fs.collection(db,'coop'),fs.orderBy('wv','desc'),fs.limit(20)));
+  TD.coop=sn.docs.map(d=>d.data()).sort((a,b)=>b.wv-a.wv||((a.t&&a.t.seconds)||0)-((b.t&&b.t.seconds)||0))}catch(e){TD.coop=[];TD.coopErr='讀不到合作排行榜'+tdErr(e)}
+ tdUI()}
+function tdTick(dt){
+ if(TD.posT>0){TD.posT-=dt;if(TD.posT<=0)tdPushPos()}
+ if(TD.ph!=='prep')return;TD.prepT-=dt;const r=TD.room;if(!r||TD.busy)return;
+ if(r.g&&r.g[TD.n])return tdFight();
+ const us=tdOrder(r),allRd=us.every(u=>r.rd&&r.rd[u]>=TD.n);
+ if(r.host===fbUid){if(TD.prepT<=0||allRd)tdCommit()}
+ else if(TD.prepT<-15)tdTakeover()}
+async function tdCommit(){ // 房主：鎖定這一波的站位
+ TD.busy=true;const n=TD.n;
+ try{const{db,fs}=await fbInit(),ref=fs.doc(db,'rooms',TD.rid);
+  await fs.runTransaction(db,async tx=>{const x=(await tx.get(ref)).data();if(!x||x.host!==fbUid||x.st!=='play'||(x.g&&x.g[n]))return;
+   const pos={};tdOrder(x).forEach(u=>{pos[u]=(x.pos&&x.pos[u])||[-1,-1,-1]});pos[fbUid]=TD.pos.slice();
+   tx.update(ref,{['g.'+n]:pos,['pos.'+fbUid]:TD.pos.slice()})})}catch(e){TD.msg='開始下一波失敗，重試中…'+tdErr(e)}
+ setTimeout(()=>{TD.busy=false},1500)}
+async function tdTakeover(){ // 房主斷線太久：其他人接手當房主
+ TD.busy=true;const n=TD.n,old=TD.room.host;
+ try{const{db,fs}=await fbInit(),ref=fs.doc(db,'rooms',TD.rid);
+  await fs.runTransaction(db,async tx=>{const x=(await tx.get(ref)).data();if(!x||x.host!==old||(x.g&&x.g[n]))return;tx.update(ref,{host:fbUid})});
+  banner('房主好像斷線了，由你接手當房主')}catch(e){}
+ setTimeout(()=>{TD.busy=false},1500)}
+async function tdPushPos(){try{const{db,fs}=await fbInit();await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{['pos.'+fbUid]:TD.pos.slice()})}catch(e){}}
+async function tdReady(){try{const{db,fs}=await fbInit();TD.posT=0;await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{['pos.'+fbUid]:TD.pos.slice(),['rd.'+fbUid]:TD.n})}catch(e){tdMsg('送出失敗'+tdErr(e))}}
+async function tdStart(){try{const{db,fs}=await fbInit();await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{st:'play',seed:(Math.random()*2147483000|0)+1,g:{},rd:{}})}catch(e){tdMsg('開始失敗'+tdErr(e))}}
+async function tdLeave(){
+ const r=TD.room,rid=TD.rid;tdLeaveLocal('');
+ if(!r||r.st!=='lobby')return; // 遊戲中離開：你的怪物會留在場上繼續打
+ try{const{db,fs}=await fbInit(),others=tdOrder(r).filter(u=>u!==fbUid),up={['pl.'+fbUid]:fs.deleteField()};
+  if(r.host===fbUid){if(others.length)up.host=others[0];else up.st='over'}
+  await fs.updateDoc(fs.doc(db,'rooms',rid),up)}catch(e){}}
+function tdLeaveLocal(m){if(TD.un)TD.un();Object.assign(TD,{un:null,ph:'none',rid:'',room:null,S:null,pos:null,sel:-1,msg:m||''});try{localStorage.removeItem('ets-td')}catch(e){}tdUI()}
+function tdEff(){const r=TD.room;if(!r)return[];return tdPlace(r,{...(r.pos||{}),[fbUid]:TD.pos||[-1,-1,-1]})}
+function tdClick(x,y){
+ if(TD.ph!=='prep')return;const i=TDSLOT.findIndex(q=>(q[0]-x)*(q[0]-x)+(q[1]-y)*(q[1]-y)<34*34);if(i<0)return;
+ const at=tdEff().find(o=>o.sl===i);
+ if(TD.sel<0){if(at&&at.u===fbUid){TD.sel=at.j;tdUI()}else tdMsg('先點下面你的怪物（或地圖上你的怪物），再點一個空格。');return}
+ if(at&&at.u!==fbUid)return tdMsg('那一格是隊友的怪物。');
+ const cur=tdEff().filter(o=>o.u===fbUid).map(o=>o.sl);TD.pos=cur.slice();
+ const k=cur.indexOf(i);if(k>=0&&k!==TD.sel)TD.pos[k]=cur[TD.sel]; // 跟自己另一隻交換位置
+ TD.pos[TD.sel]=i;TD.sel=-1;TD.posT=.4;TD.msg='';tdUI()}
+cv.addEventListener('pointerdown',e=>{if(tab!=='td')return;const b=cv.getBoundingClientRect();tdClick((e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*H)});
+function tdFrame(dt){
+ if(TD.ph==='none')return;
+ if(TD.ph==='fight'&&TD.S){const r=TD.room;
+  if(r&&r.g&&r.g[TD.n+1]){TDVIS=false;while(!TD.S.end)tdStep(TD.S)} // 落後別人一波以上：直接算完
+  else{TDVIS=tab==='td';TD.acc+=dt*TD.spd;let k=0;while(TD.acc>=TDT&&!TD.S.end&&k<200){tdStep(TD.S);TD.acc-=TDT;k++}TDVIS=false}
+  if(TD.S.end)tdWaveEnd()}
+ else tdTick(dt);
+ if(tab==='td'){t+=dt;TDFX.forEach(f=>{f.t+=dt});TDFX=TDFX.filter(f=>f.t<f.life);shake=Math.max(0,shake-dt);TD.hudT-=dt;if(TD.hudT<=0){TD.hudT=.2;tdHud()}}}
+function tdDrawMon(m,sel){
+ cx.globalAlpha=.75;ell(m.x,m.y+3,28,9,TDCOL[m.oi]||'#fff');cx.globalAlpha=1;
+ if(sel){cx.strokeStyle='#ffc93c';cx.lineWidth=3;cx.beginPath();cx.arc(m.x,m.y-14,32,0,Math.PI*2);cx.stroke();cx.strokeStyle='rgba(255,201,60,.35)';cx.beginPath();cx.arc(m.x,m.y,TDR,0,Math.PI*2);cx.stroke()}
+ const h={id:m.id,x:m.x,slot:m.j,evo:m.evo,dead:false,hit:m.hit||0,acc:m.acc,inv:m.guard>0?1:0,sh:0,hp:1,max:1,el:m.el};
+ cx.save();cx.translate(m.x,m.y);cx.scale(.55,.55);cx.translate(-m.x,-GY);drawHero(h);cx.restore();
+ if(m.stun>0){cx.font='900 14px "Noto Sans TC",sans-serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.7)';cx.strokeText('暈',m.x,m.y-50);cx.fillStyle='#8be36b';cx.fillText('暈',m.x,m.y-50)}}
+function tdRender(){
+ const sc=cv.width/W;cx.setTransform(sc,0,0,sc,0,0);if(shake>0)cx.translate((Math.random()-.5)*shake*20,(Math.random()-.5)*shake*14);
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3f8a4e');g.addColorStop(1,'#29593a');cx.fillStyle=g;cx.fillRect(-20,-20,W+40,H+40);
+ cx.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<46;i++)cx.fillRect((i*97)%W,(i*61)%H,3,3);
+ const line=()=>{cx.beginPath();TDPATH.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()};
+ cx.lineJoin='round';cx.lineCap='round';cx.strokeStyle='#7d5f37';cx.lineWidth=46;line();cx.strokeStyle='#d8b47a';cx.lineWidth=38;line();cx.lineCap='butt';
+ const b=TDPATH[TDPATH.length-1],bx=b[0]-28,by=b[1]+6,hp=TD.S?TD.S.base:TD.base;
+ ell(bx,by+2,26,7,'rgba(0,0,0,.3)');cx.fillStyle=hp>6?'#9ae8ff':'#ff9a9a';cx.beginPath();cx.moveTo(bx,by-70);cx.lineTo(bx+20,by-30);cx.lineTo(bx,by);cx.lineTo(bx-20,by-30);cx.fill();
+ cx.fillStyle='rgba(255,255,255,.55)';cx.beginPath();cx.moveTo(bx,by-70);cx.lineTo(bx+8,by-32);cx.lineTo(bx,by-4);cx.fill();
+ cx.setLineDash([5,5]);cx.lineWidth=2;cx.strokeStyle='rgba(255,255,255,.4)';TDSLOT.forEach(q=>{cx.beginPath();cx.arc(q[0],q[1],24,0,Math.PI*2);cx.stroke()});cx.setLineDash([]);
+ const list=TD.S?TD.S.ms:TD.ph==='prep'||TD.ph==='lobby'?tdEff().map(o=>({u:o.u,oi:o.oi,j:o.j,x:TDSLOT[o.sl][0],y:TDSLOT[o.sl][1],id:o.pf.kind,el:o.pf.el,acc:o.pf.acc,evo:o.pf.evo})):[];
+ [...list].sort((a,c)=>a.y-c.y).forEach(m=>tdDrawMon(m,TD.ph==='prep'&&m.u===fbUid&&m.j===TD.sel));
+ if(TD.S)[...TD.S.en].sort((a,c)=>a.y-c.y).forEach(e=>{cx.save();cx.translate(e.x,e.y);cx.scale(.7,.7);cx.translate(-e.x,-e.y);drawSlime(e);cx.restore()});
+ for(const f of TDFX){const p=f.t/f.life;cx.globalAlpha=1-p;
+  if(f.k==='bolt'){cx.strokeStyle=f.c;cx.lineWidth=f.wd;cx.lineCap='round';cx.beginPath();cx.moveTo(f.x1,f.y1);cx.lineTo(f.x2,f.y2);cx.stroke();cx.lineCap='butt'}
+  else if(f.k==='ring'){cx.strokeStyle=f.c;cx.lineWidth=4;cx.beginPath();cx.arc(f.x,f.y,f.R*(.4+p*.6),0,Math.PI*2);cx.stroke()}
+  else if(f.k==='poof'){for(let i=0;i<6;i++){const a=i/6*Math.PI*2;ell(f.x+Math.cos(a)*f.R*p*1.4,f.y+Math.sin(a)*f.R*p,f.R*.25*(1-p)+2,f.R*.25*(1-p)+2,f.c)}}
+  else{cx.font=`900 ${f.big?20:15}px "Noto Sans TC",sans-serif`;cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.7)';const y=f.y-p*26;cx.strokeText(f.txt,f.x,y);cx.fillStyle=f.c;cx.fillText(f.txt,f.x,y)}
+  cx.globalAlpha=1}
+ cx.font='900 20px "Noto Sans TC",sans-serif';cx.textAlign='left';cx.lineWidth=5;cx.strokeStyle='rgba(0,0,0,.6)';
+ const top=TD.ph==='none'?'連線塔防：在下面建立或加入房間':TD.ph==='lobby'?'等待開始…':`第 ${TD.n+1} 波　基地 ${hp}/${TDBASE}`+(TD.ph==='prep'?`　佈陣 ${Math.max(0,Math.ceil(TD.prepT))} 秒`:'');
+ cx.strokeText(top,14,30);cx.fillStyle='#fff';cx.fillText(top,14,30)}
+function tdHud(){const el=$('tdInfo');if(!el)return;const r=TD.room;if(!r)return;
+ const us=tdOrder(r),rd=us.filter(u=>r.rd&&r.rd[u]>=TD.n).length;
+ el.textContent=TD.ph==='prep'?`第 ${TD.n+1} 波・佈陣中：剩 ${Math.max(0,Math.ceil(TD.prepT))} 秒・已準備 ${rd}/${us.length}`+(TD.prepT<0?'（等房主開始…）':''):TD.ph==='fight'?`第 ${TD.n+1} 波・戰鬥中・敵人 ${TD.S?TD.S.en.length+TD.S.q.length:0} 隻`:'';
+ const bh=$('tdBaseN');if(bh)bh.textContent=(TD.S?TD.S.base:TD.base)+' / '+TDBASE}
+function tdCoopTable(){if(!TD.coop)return'<p class="hint">讀取中…</p>';if(TD.coopErr)return'<p class="hint">'+TD.coopErr+'</p>';
+ return TD.coop.length?'<table class="lbt"><tr><th>名次</th><th>隊員</th><th>波數</th><th>人數</th><th>日期</th></tr>'+TD.coop.map((r,i)=>'<tr><td>'+(['🥇','🥈','🥉'][i]||i+1)+'</td><td>'+escH(r.names)+'</td><td>'+escH(r.wv)+' 波</td><td>'+escH(r.n)+' 人</td><td>'+escH(r.d)+'</td></tr>').join('')+'</table>':'<p class="hint">還沒有紀錄，第一隊上榜吧！</p>'}
+function tdUI(){
+ const v=$('tdBody');if(!v||tab!=='td')return;const r=TD.room,ph=TD.ph,us=r?tdOrder(r):[],host=r&&r.host===fbUid;
+ const msg=TD.msg?'<p class="hint"><b>'+escH(TD.msg)+'</b></p>':'';
+ const plist=()=>'<div class="tdpl">'+us.map((u,i)=>{const P=r.pl[u],rd=ph==='prep'&&r.rd&&r.rd[u]>=TD.n;return'<div style="--c:'+TDCOL[i]+'"><b>'+escH(P.n)+'</b>'+(u===r.host?'（房主）':'')+(u===fbUid?'（你）':'')+(rd?' ✅ 準備好了':'')+'<br><small>'+(P.k||[]).map(k=>escH(k.name)+' Lv'+escH(k.lv)).join('、')+'</small></div>'}).join('')+'</div>';
+ let h='';
+ if(ph==='none'){let last='';try{last=localStorage.getItem('ets-td')||''}catch(e){}
+  h='<div class="stinfo"><b>🏰 連線塔防</b>（1～3 人）<br>大家一起守同一個基地。每一波開始前有 20 秒佈陣（第一波 30 秒），把怪物放到路旁的格子上，時間到或大家都按「準備好」就自動開打。<br>基地 20 血大家共用：小怪跑進基地 -1、王 -5。每 5 波一隻王，王的重擊會讓沒護盾的怪暈 2 秒。<br><small class="hint">帶的是你「戰鬥」分頁目前的 3 隻隊伍（以加入房間當下為準）。特殊技都會自動放。補全隊的招會幫基地 +1 血（每波每隻一次）。</small></div>'+
+   '<div class="rkrow" style="margin-top:8px"><label>暱稱：<input id="tdNick" maxlength="12" placeholder="例如：馴獸師小明"></label></div>'+
+   '<div class="tdbar"><button class="go" id="tdNewB">建立房間</button><span>或</span><input id="tdCode" inputmode="numeric" maxlength="4" placeholder="房號"><button id="tdJoinB">加入</button>'+(last?'<button id="tdBackB">回到房間 '+escH(last)+'</button>':'')+'</div>'+msg+
+   '<h3>🤝 合作排行榜（前 20 隊）</h3>'+tdCoopTable()}
+ else if(ph==='wait')h='<p class="hint">連線中…</p>'+msg+'<button id="tdLeaveB">離開</button>';
+ else if(ph==='lobby'){const link=location.origin+location.pathname+'#td-'+TD.rid;
+  h='<div class="stinfo"><div>房號</div><div class="tdcode">'+escH(TD.rid)+'</div><div class="tdbar"><button id="tdCopyB">複製邀請連結</button><small class="hint">'+escH(link)+'</small></div></div>'+plist()+
+   '<div class="tdbar">'+(host?'<button class="go" id="tdStartB">▶ 開始（'+us.length+' 人）</button>':'<span>等房主按開始…</span>')+'<button id="tdLeaveB">離開房間</button></div><p class="hint">最多 3 人。1 個人也能開始。</p>'+msg}
+ else if(ph==='prep'||ph==='fight'){const mine=tdEff().filter(o=>o.u===fbUid),rdMe=r.rd&&r.rd[fbUid]>=TD.n;
+  h='<div class="tdbar"><span class="tdbig">基地 ❤ <span id="tdBaseN"></span></span><span id="tdInfo"></span></div>'+
+   (ph==='prep'?'<div class="tdme">'+mine.map(o=>'<button data-j="'+o.j+'" class="'+(TD.sel===o.j?'on':'')+'">'+escH(o.pf.name)+'<small>（第 '+(o.sl+1)+' 格）</small></button>').join('')+'</div><p class="hint">點你的怪物（或地圖上你那隻），再點一個空格就能移動；點自己另一隻的格子會互換。黃色圈是攻擊範圍。</p>'+
+    '<div class="tdbar"><button class="go" id="tdReadyB" '+(rdMe?'disabled':'')+'>'+(rdMe?'✅ 已準備':'準備好了')+'</button></div>'
+    :'<div class="tdbar"><button id="tdSpdB">觀看速度 '+TD.spd+'x</button></div>')+
+   plist()+(TD.last?'<details><summary>上一波的傷害</summary>'+TD.last.slice().sort((a,c)=>c.dmg-a.dmg).map(m=>'<div style="border-left:5px solid '+TDCOL[m.oi]+';padding-left:6px">'+escH(m.name)+'：'+m.dmg+'</div>').join('')+'</details>':'')+
+   msg+'<div class="tdbar"><button id="tdLeaveB">離開（怪物會留在場上）</button></div>'}
+ else if(ph==='over')h='<div class="stinfo"><div class="tdbig">撐過 '+TD.wv+' 波！</div><p>'+escH(TD.rw)+'</p></div>'+plist()+msg+
+   '<div class="tdbar"><button class="go" id="tdAgainB">離開，回到大廳</button></div><h3>🤝 合作排行榜（前 20 隊）</h3>'+tdCoopTable();
+ v.innerHTML=h;
+ const B=(id,fn)=>{const b=$(id);if(b)b.onclick=fn};
+ const ni=$('tdNick');if(ni){ni.value=nickGet();ni.oninput=()=>nickSet(ni.value.trim())}
+ const ci=$('tdCode');if(ci){ci.value=TD.code||'';ci.oninput=()=>{TD.code=ci.value.trim()}}
+ B('tdNewB',tdCreate);B('tdJoinB',()=>tdJoin($('tdCode').value));B('tdBackB',()=>{let l='';try{l=localStorage.getItem('ets-td')||''}catch(e){}tdJoin(l)});
+ B('tdLeaveB',tdLeave);B('tdStartB',tdStart);B('tdReadyB',tdReady);B('tdAgainB',()=>{tdLeaveLocal('');tdCoopLoad()});
+ B('tdSpdB',()=>{TD.spd=TD.spd%3+1;tdUI()});
+ B('tdCopyB',()=>{const l=location.origin+location.pathname+'#td-'+TD.rid;navigator.clipboard.writeText(l).then(()=>tdMsg('已複製邀請連結，貼給朋友就能加入。'),()=>tdMsg('複製失敗，請手動選取上面的連結。'))});
+ v.querySelectorAll('.tdme button').forEach(b=>b.onclick=()=>{TD.sel=+b.dataset.j;tdUI()});
+ tdHud()}
+
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*d/2)}
 const ro=new ResizeObserver(fit);ro.observe($('field'));fit();
 
@@ -887,6 +1169,7 @@ let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(state==='play')for(let i=0;i<speed&&state==='play';i++)step(dt);
+ tdFrame(dt);
  if(banT>0){banT-=dt;if(banT<=0)ban.className='ban'}
  render();uiT-=dt;if(uiT<=0){ui();uiT=.08}
  requestAnimationFrame(frame);
@@ -1095,10 +1378,12 @@ function pvUI(){
 }
 
 const fHome={p:$('field').parentNode,n:$('field').nextSibling};
+{const hm=location.hash.match(/^#td-(d{4})$/);if(hm){TD.code=hm[1];setTimeout(()=>showTab('td'),0)}}
 load();$('tabB').onclick=()=>showTab('battle');$('tabF').onclick=()=>{if(state==='play'){banner('戰鬥中不能融合');return}showTab('fuse')};
 $('tabP').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能去 PvP');return}showTab('pvp')};
 $('tabG').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能抽獎');return}showTab('gacha')};
-$('tabR').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能看排行榜');return}showTab('rank')};setup();requestAnimationFrame(frame);
+$('tabR').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能看排行榜');return}showTab('rank')};
+$('tabT').onclick=()=>{if(state==='play'){banner('關卡戰鬥中不能去塔防');return}showTab('td')};setup();requestAnimationFrame(frame);
 }
 </script>
 </body>
