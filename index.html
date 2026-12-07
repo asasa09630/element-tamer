@@ -1064,7 +1064,7 @@ function tdRec(S){TD.vp[S.n]=S.E.P;TD.inc[S.n]=S.gold;const T=TD.tot;
  S.ms.forEach(m=>{const o=T[m.u]||(T[m.u]={d:0,h:0,s:0,a:0});o.d+=m.dmg;o.h+=m.heal;o.s+=m.sup});for(const u in S.as){const o=T[u]||(T[u]={d:0,h:0,s:0,a:0});o.a+=S.as[u]}
  TD.last={ms:S.ms.map(m=>({u:m.u,oi:m.oi,name:m.name,dmg:m.dmg,heal:m.heal,sup:m.sup})),as:{...S.as},gold:S.gold}}
 const tdClone=x=>JSON.parse(JSON.stringify(x));
-function tdPrep(){TD.ph='prep';TD.S=null;TDFX=[];TD.sel=-1;TD.bt='';const r=TD.room;TD.me=tdClone(tdEcon(r,TD.n,{...(r.pos||{})},TD.vp[TD.n-1],TD.inc).P[fbUid]||tdPl(null));if(!TD.me.p)TD.me.p=[-1,-1,-1];TD.prepT=TD.n===0?30:TDPREP;banner(`第 ${TD.n+1} 波：佈陣時間`+(TD.n%5===4?'（王要來了！）':''),TD.n%5===4);tdUI()}
+function tdPrep(){TD.ph='prep';TD.S=null;TDFX=[];TD.sel=-1;TD.bt='';TD.bp=-1;const r=TD.room;TD.me=tdClone(tdEcon(r,TD.n,{...(r.pos||{})},TD.vp[TD.n-1],TD.inc).P[fbUid]||tdPl(null));if(!TD.me.p)TD.me.p=[-1,-1,-1];TD.prepT=TD.n===0?30:TDPREP;banner(`第 ${TD.n+1} 波：佈陣時間`+(TD.n%5===4?'（王要來了！）':''),TD.n%5===4);tdUI()}
 function tdFight(){const r=TD.room;TD.S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);TD.ph='fight';TD.acc=0;TDFX=[];banner(`第 ${TD.n+1} 波開始！`);tdUI()}
 function tdWaveEnd(){const S=TD.S;if(S.end==='lose'){tdRec(S);TD.base=0;return tdOver(TD.n)}
  tdRec(S);TD.base=S.base;TD.n++;
@@ -1123,7 +1123,7 @@ function tdAct(fn,ok){const back=tdClone(TD.me);fn(TD.me);const E=tdE();if((E.go
 function tdClick(x,y){
  if(TD.ph!=='prep'||!TD.me)return;const i=TDSLOT.findIndex(q=>(q[0]-x)*(q[0]-x)+(q[1]-y)*(q[1]-y)<34*34);if(i<0)return;
  const E=tdE(),eff=tdPlace(TD.room,E.P,E.tw),at=eff.find(o=>o.sl===i),tw=E.tw.find(w=>w.sl===i);
- if(TD.bt){if(at||tw)return tdMsg('塔要蓋在空格子上。');const t=TD.bt;TD.bt='';return tdAct(me=>{me.w[i]=t},'蓋好了'+TDTW[t].n+'！')}
+ if(TD.bt){if(at||tw)return tdMsg('塔要蓋在空格子上。');if(TD.bp!==i){TD.bp=i;return tdMsg('虛線圈是'+TDTW[TD.bt].n+'的範圍。再點同一格就蓋下去，點別格可以換位置看看。')}const t=TD.bt;TD.bt='';TD.bp=-1;return tdAct(me=>{me.w[i]=t},'蓋好了'+TDTW[t].n+'！')}
  if(TD.sel<0){if(at&&at.u===fbUid){TD.sel=at.j;tdUI()}else if(tw)tdMsg(TDTW[tw.t].n+'：'+TDTW[tw.t].d+'（'+TD.room.pl[tw.u].n+' 蓋的）');else tdMsg('先點下面你的怪物（或地圖上你的怪物），再點一個空格。');return}
  if(tw)return tdMsg('那一格有塔了。');
  if(at&&at.u!==fbUid)return tdMsg('那一格是隊友的怪物。');
@@ -1157,8 +1157,10 @@ function tdRender(){
  cx.fillStyle='rgba(255,255,255,.55)';cx.beginPath();cx.moveTo(bx,by-70);cx.lineTo(bx+8,by-32);cx.lineTo(bx,by-4);cx.fill();
  cx.setLineDash([5,5]);cx.lineWidth=2;cx.strokeStyle='rgba(255,255,255,.4)';TDSLOT.forEach(q=>{cx.beginPath();cx.arc(q[0],q[1],24,0,Math.PI*2);cx.stroke()});cx.setLineDash([]);
  const E=TD.S?TD.S.E:TD.ph==='prep'||TD.ph==='lobby'?tdE():null,tws=E?E.tw:[];
- tws.forEach(w=>{const q=TDSLOT[w.sl],T=TDTW[w.t];cx.fillStyle=T.col;cx.globalAlpha=.08;cx.beginPath();cx.arc(q[0],q[1],T.R,0,Math.PI*2);cx.fill();cx.globalAlpha=1});
- if(TD.bt){const T=TDTW[TD.bt];cx.strokeStyle=T.col;cx.lineWidth=3;TDSLOT.forEach((q,i)=>{if(!tws.some(w=>w.sl===i)){cx.beginPath();cx.arc(q[0],q[1],27,0,Math.PI*2);cx.stroke()}})}
+ const tdRing=(q,T,a)=>{cx.fillStyle=T.col;cx.globalAlpha=.16*a;cx.beginPath();cx.arc(q[0],q[1],T.R,0,Math.PI*2);cx.fill();cx.globalAlpha=.9*a;cx.strokeStyle=T.col;cx.lineWidth=3;cx.setLineDash([10,7]);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1};
+ tws.forEach(w=>tdRing(TDSLOT[w.sl],TDTW[w.t],TD.ph==='fight'?.6:1));
+ if(TD.bt&&TD.bp>=0)tdRing(TDSLOT[TD.bp],TDTW[TD.bt],1.4);
+ if(TD.bt){const T=TDTW[TD.bt];cx.strokeStyle=T.col;cx.lineWidth=3;const occ=E?tdPlace(TD.room,E.P,E.tw).map(o=>o.sl):[];TDSLOT.forEach((q,i)=>{if(!tws.some(w=>w.sl===i)&&!occ.includes(i)){cx.beginPath();cx.arc(q[0],q[1],27,0,Math.PI*2);cx.stroke()}})}
  tws.forEach(w=>{const q=TDSLOT[w.sl],T=TDTW[w.t];ell(q[0],q[1]+16,22,6,'rgba(0,0,0,.3)');cx.fillStyle=TDCOL[w.oi]||'#fff';cx.fillRect(q[0]-17,q[1]-4,34,20);cx.fillStyle=T.col;cx.beginPath();cx.moveTo(q[0],q[1]-34);cx.lineTo(q[0]+16,q[1]-4);cx.lineTo(q[0]-16,q[1]-4);cx.fill();
   cx.font='900 15px "Noto Sans TC",sans-serif';cx.textAlign='center';cx.fillStyle='#222';cx.fillText(T.ch,q[0],q[1]+12)});
  const list=TD.S?TD.S.ms:E?tdPlace(TD.room,E.P,E.tw).map(o=>({u:o.u,oi:o.oi,j:o.j,x:TDSLOT[o.sl][0],y:TDSLOT[o.sl][1],id:o.pf.kind,el:o.pf.el,acc:o.pf.acc,evo:o.pf.evo,...tdBuf(E,o.u,o.j,o.sl)})):[];
@@ -1177,7 +1179,7 @@ function tdHud(){const el=$('tdInfo'),r=TD.room;if(!r)return;
  const us=tdOrder(r),rd=us.filter(u=>r.rd&&r.rd[u]>=TD.n).length;
  if(el)el.textContent=TD.ph==='prep'?`第 ${TD.n+1} 波・佈陣中：剩 ${Math.max(0,Math.ceil(TD.prepT))} 秒・已準備 ${rd}/${us.length}`+(TD.prepT<0?'（等房主開始…）':''):TD.ph==='fight'?`第 ${TD.n+1} 波・戰鬥中・敵人 ${TD.S?TD.S.en.length+TD.S.q.length:0} 隻`:'';
  const bh=$('tdBaseN');if(bh)bh.textContent=(TD.S?TD.S.base:TD.base)+' / '+TDBASE;
- const sk=$('tdSk');if(sk)sk.innerHTML=tdSkHTML();const st=$('tdSt');if(st)st.innerHTML=tdStHTML()}
+ const sk=$('tdSk');if(sk)sk.innerHTML=tdSkHTML();const st=$('tdSt');if(st){st.innerHTML=tdStHTML();const d=st.querySelector('details');if(d)d.ontoggle=()=>{TD.stOpen=d.open}}}
 const TDSKD={big:'打血最多的',focus:'打血最多的・必暴擊',exec:'打殘血的・半血以下 ×2',aoe:'範圍內全體',blaze:'全體・無視防禦',steam:'全體＋暈 1 秒',root:'全體＋定身・打斷王蓄力',freeze:'全體＋冰凍・打斷王蓄力',slowAll:'全體＋減速',defDown:'敵人受傷 +30%',stunOne:'打最前面＋暈',slowOne:'打最前面＋減速',bash:'打最前面＋自己護盾',selfShield:'自己護盾（擋王重擊）',teamShield:'全隊護盾（擋王重擊）',inv:'全隊無敵（擋王重擊）',haste:'全隊加速',healAll:'基地 +1 血（每波一次）',spring:'基地 +1 血（每波一次）'};
 function tdSkHTML(){const r=TD.room;if(!r)return'';const us=tdOrder(r);
  let L;if(TD.ph==='fight'&&TD.S)L=TD.S.ms.map(m=>({u:m.u,oi:m.oi,name:m.name,up:m.up,stun:m.stun,sk:[m.auto[1],...m.sp].map(s=>({n:s.n,k:s.k,cd:s.cd,t:s.t}))}));
@@ -1191,7 +1193,7 @@ function tdStHTML(){const r=TD.room;if(!r)return'';const us=tdOrder(r),live=TD.p
  const wv=u=>cur.filter(m=>m.u===u).reduce((a,m)=>a+m.dmg,0);
  let h='<table class="lbt"><tr><th>玩家</th>'+(ov?'':'<th>'+(live?'本波':'上一波')+'傷害</th>')+'<th>累計傷害</th><th>治癒</th><th>輔助</th><th>塔加成</th></tr>'+
   us.map((u,i)=>{const o=tot(u);return'<tr><td style="color:'+TDCOL[i]+'"><b>'+escH(r.pl[u].n)+'</b></td>'+(ov?'':'<td>'+wv(u)+'</td>')+'<td>'+o.d+'</td><td>'+o.h+'</td><td>'+o.s+'</td><td>'+o.a+'</td></tr>'}).join('')+'</table>';
- if(cur.length&&!ov)h+='<details'+(TD.stOpen?' open':'')+' ontoggle="TD.stOpen=this.open"><summary>每隻怪（'+(live?'本波':'上一波')+'）</summary><table class="lbt"><tr><th>怪物</th><th>傷害</th><th>治癒</th><th>輔助</th></tr>'+
+ if(cur.length&&!ov)h+='<details'+(TD.stOpen?' open':'')+'><summary>每隻怪（'+(live?'本波':'上一波')+'）</summary><table class="lbt"><tr><th>怪物</th><th>傷害</th><th>治癒</th><th>輔助</th></tr>'+
   cur.slice().sort((a,c)=>c.dmg-a.dmg).map(m=>'<tr><td style="border-left:5px solid '+TDCOL[m.oi]+'">'+escH(m.name)+'</td><td>'+m.dmg+'</td><td>'+m.heal+'</td><td>'+m.sup+'</td></tr>').join('')+'</table></details>';
  return h+'<p class="hint">治癒：幫基地回的血。輔助：放護盾、加速、控場、減防的次數。塔加成：你的戰鼓塔幫大家多打的傷害。</p>'}
 function tdCoopTable(){if(!TD.coop)return'<p class="hint">讀取中…</p>';if(TD.coopErr)return'<p class="hint">'+TD.coopErr+'</p>';
@@ -1217,7 +1219,7 @@ function tdUI(){
    (ph==='prep'?'<div class="tdme">'+mine.map(o=>{const l=E.P[fbUid].u[o.j]||0,c=TDUPC[l];return'<div class="tdmon"><button data-j="'+o.j+'" class="'+(TD.sel===o.j?'on':'')+'">'+escH(o.pf.name)+(l?' ★'+l:'')+'<small>（第 '+(o.sl+1)+' 格）</small></button>'+(c?'<button data-up="'+o.j+'" '+(g<c?'disabled':'')+'>⬆ 升到 ★'+(l+1)+'（'+c+' 金）</button>':'<small>★ 滿級</small>')+'</div>'}).join('')+'</div>'+
     '<p class="hint">點你的怪物（或地圖上你那隻），再點一個空格就能移動。升級：攻擊 +15%、範圍 +4%（只在這場有效）。</p>'+
     '<div class="tdbar">'+Object.keys(TDTW).map(t=>{const T=TDTW[t];return'<button data-tw="'+t+'" class="'+(TD.bt===t?'on':'')+'" '+(g<T.c&&TD.bt!==t?'disabled':'')+' style="border-bottom:4px solid '+T.col+'">'+T.ch+' '+T.n+'（'+T.c+' 金）</button>'}).join('')+'</div>'+
-    '<p class="hint">'+(TD.bt?'<b>點地圖上發亮的空格蓋'+TDTW[TD.bt].n+'</b>（再按一次按鈕取消）':Object.keys(TDTW).map(t=>TDTW[t].n+'：'+TDTW[t].d).join('；')+'。蓋在隊友的怪旁邊就能幫到他。')+'</p>'+
+    '<p class="hint">'+(TD.bt?'<b>點地圖上發亮的空格先看範圍，再點一次同一格就蓋'+TDTW[TD.bt].n+'</b>（再按一次按鈕取消）':Object.keys(TDTW).map(t=>TDTW[t].n+'：'+TDTW[t].d).join('；')+'。蓋在隊友的怪旁邊就能幫到他。')+'</p>'+
     (oth.length?'<div class="tdbar">'+oth.map(u=>'<button data-gv="'+u+'" '+(g<TDGIFT?'disabled':'')+'>🎁 送 '+TDGIFT+' 金給 '+escH(r.pl[u].n)+'</button>').join('')+'</div>':'')+
     '<div class="tdbar"><button class="go" id="tdReadyB" '+(rdMe?'disabled':'')+'>'+(rdMe?'✅ 已準備':'準備好了')+'</button></div>'
     :'<div class="tdbar"><button id="tdSpdB">觀看速度 '+TD.spd+'x</button></div>')+
@@ -1235,7 +1237,7 @@ function tdUI(){
  B('tdCopyB',()=>{const l=location.origin+location.pathname+'#td-'+TD.rid;navigator.clipboard.writeText(l).then(()=>tdMsg('已複製邀請連結，貼給朋友就能加入。'),()=>tdMsg('複製失敗，請手動選取上面的連結。'))});
  v.querySelectorAll('.tdme button[data-j]').forEach(b=>b.onclick=()=>{TD.sel=+b.dataset.j;TD.bt='';tdUI()});
  v.querySelectorAll('button[data-up]').forEach(b=>b.onclick=()=>{const j=+b.dataset.up;tdAct(me=>{me.u[j]=(me.u[j]||0)+1},'升級了！')});
- v.querySelectorAll('button[data-tw]').forEach(b=>b.onclick=()=>{const t=b.dataset.tw;TD.bt=TD.bt===t?'':t;TD.sel=-1;TD.msg='';tdUI()});
+ v.querySelectorAll('button[data-tw]').forEach(b=>b.onclick=()=>{const t=b.dataset.tw;TD.bt=TD.bt===t?'':t;TD.bp=-1;TD.sel=-1;TD.msg='';tdUI()});
  v.querySelectorAll('button[data-gv]').forEach(b=>b.onclick=()=>{const u=b.dataset.gv;tdAct(me=>{me.gv[u]=(me.gv[u]||0)+TDGIFT},'已送 '+TDGIFT+' 金給 '+((r&&r.pl[u]&&r.pl[u].n)||'隊友')+'！')});
  tdHud()}
 
