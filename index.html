@@ -278,6 +278,8 @@ details.daily{margin:0 0 8px;box-shadow:0 0 0 2px #ffc93c}details.daily>summary{
 </div>
 <script>
 {
+// ---------- 正式化重置：這台裝置的存檔版本不是 1，就清掉舊紀錄重新開始（暱稱、簡潔顯示設定保留） ----------
+try{if(localStorage.getItem('ets-ver')!=='1'){['ets-save3','ets-prog','ets-lb','ets-pvp','ets-daily','ets-tut','ets-tdaw','ets-td'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('ets-ver','1')}}catch(e){}
 const W=800,H=400,GY=300,SX=[120,215,310];
 const EL={fire:{n:'火',c:'#ff6b3d',d:'#c4421c'},water:{n:'水',c:'#3aa0ff',d:'#1f6dc0'},wood:{n:'木',c:'#43b85a',d:'#2b7d3b'},
  thunder:{n:'雷',c:'#e0a800',d:'#9c7400'},rock:{n:'岩',c:'#a0805a',d:'#6b5236'},ice:{n:'冰',c:'#3fbcd6',d:'#24879e'},
@@ -526,7 +528,7 @@ let ld=0,gem=0; // ld：1 = 已經送過光／暗新怪；gem：鑽石（抽獎�
 function save(){try{localStorage.setItem('ets-save3',JSON.stringify({box,stones,mpity,uidN,form,gp,shard,ld,gem}))}catch(e){}}
 function load(){
  try{const s=JSON.parse(localStorage.getItem('ets-save3')||'null');if(s&&s.box&&s.box.length>=3&&s.box[0].parts){({box,stones,mpity,uidN,form}=s);gp=s.gp||0;shard=s.shard||0;gem=s.gem??1000;ld=s.ld||0;if(!ld){box.push(mkInst('bird'),mkInst('cat'));ld=1;save()}return}}catch(e){}
- box=['turtle','fox','fish','deer','weasel','rhino','owl','shark','bird','cat'].map(k=>mkInst(k));
+ box=['turtle','fox','fish'].map(k=>mkInst(k));
  stones=5;gem=1000;ld=1;form=[box[2].uid,box[1].uid,box[0].uid];save();
 }
 const mutChance=()=>Math.min(100,10+mpity*5);
@@ -719,16 +721,13 @@ function setup(){
  <p class="hint">上方固定區：左邊點位置（後排／中排／前排），再點下面背包的角色放進去；右邊黃色的是帶進關卡的 2 招，點沒帶的那招就會換上去。</p>
  ${evoMsg?`<div class="stinfo" style="border-color:#e0447a">${evoMsg}</div>`:''}
  ${box.some(canEvo)?`<div class="evorow">${box.filter(canEvo).map(x=>`<button data-ev="${x.uid}">★ ${x.name} 進化</button>`).join('')}</div>`:''}
- ${bFilter()}
- <button id="ulB">${unlockAll?'已解鎖全部關卡':'試玩用：解鎖全部關卡'}</button> <button id="lvB">試玩用：隊伍 +5 級</button>`;
+ ${bFilter()}`;
  evoMsg='';
  if(STAGES[stage].endless){const ni=$('nickI');ni.value=nickGet();ni.oninput=()=>nickSet(ni.value.trim());netNote='';netLoad()}
  team.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{const x=getI(+b.dataset.ev),old=x.name,p=evolve(x);if(p===null)return;
   evoMsg=`<b>${old} 進化成 ${x.name}！</b>數值 +15%${p?`，新覺醒：${posName(x.kind,p)}「${x.parts[p].n}」`:''}`;save();setup()});
- $('lvB').onclick=()=>{form.forEach(u=>{const x=getI(u);let n=0;for(let l=lvOf(x);l<Math.min(MAXLV,lvOf(x)+5);l++)n+=needExp(l);gainExp(x,n-(x.exp||0))});save();setup()};
  team.querySelectorAll('.stg button').forEach(b=>b.onclick=()=>{stage=+b.dataset.g;setup()});dBind(team);
  bBind(team,k=>{bKind=k;setup()},e=>{bEl=e;setup()});
- $('ulB').onclick=()=>{unlockAll=true;setup()};
  document.querySelector('.bstick').classList.add('setup');$('stickLo').innerHTML=`<div class="lo">${form.map((u,i)=>{const x=getI(u);return`<div class="lorow" style="--n:${x.awake.length}"><button class="ls ${sel===i?'sel':''}" data-s="${i}"><small>${POS[i]}</small>${x.name}</button>${x.awake.map(p=>`<button class="lb ${x.eq.includes(p)?'on':''}" data-u="${u}" data-p="${p}">${skRow('',x.parts[p],stats(x).atk,stats(x).spd)}</button>`).join('')}</div>`}).join('')}</div>`;
  $('stickLo').querySelectorAll('.ls').forEach(b=>b.onclick=()=>{sel=+b.dataset.s;setup()});
  $('stickLo').querySelectorAll('.lb').forEach(b=>b.onclick=()=>{const x=getI(+b.dataset.u),p=b.dataset.p;if(!x.eq.includes(p))x.eq=[x.eq[1],p];save();setup()});
@@ -1564,10 +1563,10 @@ function gachaUI(){
  <div class="ginfo"><b>抽角色</b>　<span class="gem">💎 ${gem}</span><br><span style="color:#e0a800">●</span> <b>大獎 2%</b>：一定覺醒「傳說」部位的怪（大獎裡 35% 是熔岩龍）<br><span style="color:#8a4fff">●</span> <b>好獎 13%</b>：一定覺醒「史詩」部位<br><span style="color:#3a86ff">●</span> <b>普通 85%</b>：一般怪（不會出龍）<br>保底：連續 ${GPITY} 抽沒中大獎，第 ${GPITY} 抽一定中（目前 <b>${gp}/${GPITY}</b>）<br>10 連抽至少 1 個好獎以上。抽到的怪直接進背包。</div></div>
  <div class="gbtns"><button class="go" id="g1" ${gem<GC1?'disabled':''}>抽 1 次<small>💎 ${GC1}</small></button><button class="go" id="g10" ${gem<GC10?'disabled':''}>10 連抽<small>💎 ${GC10}（便宜 10%）</small></button></div>
  ${gMsg?`<p class="hint" style="color:#e0447a">${gMsg}</p>`:''}
- <p class="hint">拿鑽石：過關 20＋關卡×10（第一次過關再 +100）・無盡試煉每撐過 1 波 +5・PvP 贏 +30、輸 +10　<button id="gFree">試玩用：送 💎 1000</button></p>
+ <p class="hint">拿鑽石：過關 20＋關卡×10（第一次過關再 +100）・無盡試煉每撐過 1 波 +5・PvP 贏 +30、輸 +10</p>
  <p class="hint">背包 ${box.length} 隻・這次打開網頁後抽了 ${gStat.n} 次：大獎 ${gStat.big}、好獎 ${gStat.good}</p>
  <div id="gres">${gRes?`${gRes.some(o=>o.tier==='big')?'<div class="gbig">🎉 中大獎了！🎉</div>':''}<div class="groster">${gRes.map(gCard).join('')}</div>`:''}</div>`;
- $('g1').onclick=()=>gDraw(1);$('g10').onclick=()=>gDraw(10);$('gFree').onclick=()=>{gem+=1000;gMsg='';save();gachaUI()};
+ $('g1').onclick=()=>gDraw(1);$('g10').onclick=()=>gDraw(10);
 }
 function pvUI(){
  const V=$('pvBody');$('pvStage').hidden=!PV;
@@ -1619,6 +1618,7 @@ function tutNow(){ // 回傳 [說明, 要亮框的東西, 按鈕]
   if(n===4){if(lastFuse){tutAdv('5');continue}
    if(tab!=='fuse')return['點上面的<b>「背包・融合」</b>繼續教學。','#tabF'];
    if(dMode)return['先點<b>「分解模式」</b>回到傳承。','#dModeB'];
+   if(box.length<=3)return['傳承要背包有 <b>4 隻以上</b>（素材會消失，至少要留 3 隻）。過關會拿到新怪物，抽獎也可以。先去打關卡吧！','',['完成教學',()=>{tutAdv('done');tutSync()}]];
    if(stones<1)return['融合石用完了，打關卡可以拿。這段先跳過也沒關係。','',['完成教學',()=>{tutAdv('done');tutSync()}]];
    const k=fuseSel.length;
    if(!k)return['<b>傳承</b>＝把一隻怪的招式傳給另一隻。<br>① 在下面背包點一隻你想培養的怪當<b>主角</b>（會留下）。','#fuseV .roster'];
