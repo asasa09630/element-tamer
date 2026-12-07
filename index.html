@@ -416,10 +416,10 @@ const rtag=r=>`<span class="tg" style="background:${RAR[r].c}">${r}</span>`;
 const statLine=s=>`<div class="st"><span>血 <b>${s.hp}</b></span><span>攻 <b>${s.atk}</b></span><span>防 <b>${s.def}</b></span><span>速 <b>${s.spd}</b></span><span>暴 <b>${s.crit}%</b></span></div>`;
 // ---------- 背包、部位、融合 ----------
 const RK=['普通','稀有','史詩','傳說'],MAXGEN=3,RW={'普通':1,'稀有':1.3,'史詩':1.7,'傳說':2.2};
-let bKind='',bEl='',box=[],stones=0,mpity=0,uidN=1,fuseSel=[],lastFuse=null,tab='battle',evoMsg='',fHide=true,fSort=true;
+let bKind='',bEl='',fKind='',fEl='',box=[],stones=0,mpity=0,uidN=1,fuseSel=[],lastFuse=null,tab='battle',evoMsg='',fHide=true,fSort=true;
 // 融合頁的背包清單：可以隱藏第 3 代完成品；稀有度排序 = 覺醒招式的稀有度由高到低逐一比（傳說多的在前），一樣就比代數小的在前
 const rkList=x=>awk(x).map(s=>RK.indexOf(s.r)).sort((a,b)=>b-a);
-function fList(){let l=box.filter(x=>!fHide||dMode||x.gen<MAXGEN||fuseSel.includes(x.uid));
+function fList(){let l=box.filter(x=>fuseSel.includes(x.uid)||(!fHide||dMode||x.gen<MAXGEN)&&(!fKind||x.kind===fKind)&&(!fEl||x.el===fEl));
  if(fSort)l=l.slice().sort((a,b)=>{const p=rkList(a),q=rkList(b);for(let i=0;i<Math.max(p.length,q.length);i++){const d=(q[i]??-1)-(p[i]??-1);if(d)return d}return(a.gen||0)-(b.gen||0)});
  return l}
 const pick=ws=>{let s=ws.reduce((a,b)=>a+b.w,0),r=Math.random()*s;for(const x of ws){r-=x.w;if(r<=0)return x.v}return ws[ws.length-1].v};
@@ -547,6 +547,7 @@ function fuseUI(){
   <div class="pvbar"><button id="dEasy">一鍵選全部「普通」怪</button><button id="dClr">清除選取</button><button class="go" id="dGo" style="background:#e0447a;color:#fff" ${sel.length?'':'disabled'}>${dAsk?`確定分解 ${sel.length} 隻？（含 ${pc} 隻珍貴的）`:`分解 ${sel.length} 隻`}</button></div>
   <h3 class="bt">背包（${box.length} 隻）</h3>
   <div class="fbar"><button id="dModeB" class="on">✓ 分解模式（點這裡回到融合）</button><button id="fSortB" class="${fSort?'on':''}">${fSort?'✓ ':''}稀有度高到低</button></div>
+  ${bBars(fKind,fEl,fList().length)}
   <div class="roster">${fList().map(x=>card(x,form.includes(x.uid)?'lock':dSel.has(x.uid)?'del':'',`data-u="${x.uid}"`)).join('')}</div>`;
   $('fuseV').querySelectorAll('.roster .rc').forEach(el=>el.onclick=()=>{const u=+el.dataset.u;dMsg='';dAsk=false;
    if(form.includes(u)){fuseUI();fmsg('這隻在隊伍裡，不能分解（先到「戰鬥」頁把牠換下來）');return}
@@ -554,7 +555,7 @@ function fuseUI(){
   $('dEasy').onclick=()=>{box.forEach(x=>{if(!form.includes(x.uid)&&!dPrecious(x))dSel.add(x.uid)});dAsk=false;dMsg='';fuseUI()};
   $('dClr').onclick=()=>{dSel.clear();dAsk=false;dMsg='';fuseUI()};
   $('dGo').onclick=()=>{if(pc&&!dAsk){dAsk=true;fuseUI();return}dismantle();fuseUI()};
-  $('dModeB').onclick=()=>{dMode=false;dSel.clear();dAsk=false;dMsg='';fuseUI()};$('fSortB').onclick=()=>{fSort=!fSort;fuseUI()};
+  $('dModeB').onclick=()=>{dMode=false;dSel.clear();dAsk=false;dMsg='';fuseUI()};bBind($('fuseV'),k=>{fKind=k;fuseUI()},e=>{fEl=e;fuseUI()});$('fSortB').onclick=()=>{fSort=!fSort;fuseUI()};
   return}
  const [a,b]=fuseSel.map(getI);let info='選兩隻怪物（任何種族、屬性都可以）。融合後會變成其中一隻的種族，6 個部位會遺傳，再重新挑 3 個覺醒。';
  if(a&&b){const pure=a.el===b.el,tags=[...new Set([...awk(a),...awk(b)].map(s=>s.tag))],od=tagOdds(a,b,tags);
@@ -567,22 +568,25 @@ function fuseUI(){
  <div class="stinfo">${info}</div><p id="fmsg" class="hint" style="color:#e0573c"></p>
  <button class="go" id="doF" ${a&&b&&stones>0?'':'disabled'}>融合（用 1 顆融合石）</button> <button id="clrF">重選</button>
  ${lastFuse?`<div class="fres${lastFuse.mut?' mut':''}"><b>${lastFuse.mut?'突變了！長出別的種族的部位！':awk(lastFuse.x).some(s=>s.r==='傳說')?'覺醒傳說部位了！':'融合完成！'}</b>${card(lastFuse.x,'in')}</div>`:''}
- <h3 class="bt">背包（${box.length} 隻${fHide?`，顯示 ${fList().length} 隻`:''}）</h3>
+ <h3 class="bt">背包（${box.length} 隻）</h3>
  <div class="fbar"><button id="fHideB" class="${fHide?'on':''}">${fHide?'✓ ':''}隱藏不能融合的</button><button id="fSortB" class="${fSort?'on':''}">${fSort?'✓ ':''}稀有度高到低</button><button id="dModeB">🗑 分解模式</button></div>
+ ${bBars(fKind,fEl,fList().length)}
  <div class="roster">${fList().map(x=>card(x,fuseSel.includes(x.uid)?'in':'',`data-u="${x.uid}"`)).join('')}</div>`;
  $('fuseV').querySelectorAll('.roster .rc').forEach(el=>el.onclick=()=>{const u=+el.dataset.u,x=getI(u);lastFuse=null;
   if(fuseSel.includes(u))fuseSel=fuseSel.filter(v=>v!==u);
   else if(x.gen>=MAXGEN){fuseUI();fmsg(x.name+' 是第 3 代完成品，不能再融合');return}
   else if(fuseSel.length<2)fuseSel.push(u);
   fuseUI()});
- $('clrF').onclick=()=>{fuseSel=[];lastFuse=null;fuseUI()};
+ $('clrF').onclick=()=>{fuseSel=[];lastFuse=null;fuseUI()};bBind($('fuseV'),k=>{fKind=k;fuseUI()},e=>{fEl=e;fuseUI()});
  $('fHideB').onclick=()=>{fHide=!fHide;fuseUI()};$('dModeB').onclick=()=>{dMode=true;fuseSel=[];lastFuse=null;fuseUI()};$('fSortB').onclick=()=>{fSort=!fSort;fuseUI()};
  $('doF').onclick=()=>{if(!(a&&b)||stones<1)return;if(box.length<=3){fmsg('背包至少要留 3 隻');return}stones--;lastFuse=fuse(a,b);fuseSel=[];save();fuseUI()};
 }
-function bFilter(){const ks=[...new Set(box.map(x=>x.kind))],es=ELS.filter(e=>box.some(x=>x.el===e)),L=box.filter(x=>(!bKind||x.kind===bKind)&&(!bEl||x.el===bEl));
- return`<div class="bflt"><b>種族</b><button data-bk="" class="${bKind?'':'on'}">全部</button>${ks.map(k=>`<button data-bk="${k}" class="${bKind===k?'on':''}">${DEF[k].name}</button>`).join('')}</div>
- <div class="bflt"><b>屬性</b><button data-be="" class="${bEl?'':'on'}">全部</button>${es.map(e=>`<button data-be="${e}" class="${bEl===e?'on':''}"><span class="chip c-${e}">${EL[e].n}</span></button>`).join('')}<small>顯示 ${L.length}／${box.length} 隻</small></div>
- <div class="roster">${L.map(x=>card(x,form.includes(x.uid)?'in':'',`data-u="${x.uid}"`)).join('')||'<p class="hint">沒有符合的角色。</p>'}</div>`}
+function bBars(K,E,n){const ks=[...new Set(box.map(x=>x.kind))],es=ELS.filter(e=>box.some(x=>x.el===e));
+ return`<div class="bflt"><b>種族</b><button data-bk="" class="${K?'':'on'}">全部</button>${ks.map(k=>`<button data-bk="${k}" class="${K===k?'on':''}">${DEF[k].name}</button>`).join('')}</div>
+ <div class="bflt"><b>屬性</b><button data-be="" class="${E?'':'on'}">全部</button>${es.map(e=>`<button data-be="${e}" class="${E===e?'on':''}"><span class="chip c-${e}">${EL[e].n}</span></button>`).join('')}<small>顯示 ${n}／${box.length} 隻</small></div>`}
+function bBind(root,setK,setE){root.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>setK(b.dataset.bk));root.querySelectorAll('[data-be]').forEach(b=>b.onclick=()=>setE(b.dataset.be))}
+function bFilter(){const L=box.filter(x=>(!bKind||x.kind===bKind)&&(!bEl||x.el===bEl));
+ return bBars(bKind,bEl,L.length)+`<div class="roster">${L.map(x=>card(x,form.includes(x.uid)?'in':'',`data-u="${x.uid}"`)).join('')||'<p class="hint">沒有符合的角色。</p>'}</div>`}
 function setup(){
  state='setup';
  ov.innerHTML=`<div><h2>選隊伍、排站位</h2><p>在下面選 3 隻角色。敵人會先打<b>前排</b>。</p></div>`;
@@ -601,7 +605,7 @@ function setup(){
   evoMsg=`<b>${old} 進化成 ${x.name}！</b>數值 +15%${p?`，新覺醒：${posName(x.kind,p)}「${x.parts[p].n}」`:''}`;save();setup()});
  $('lvB').onclick=()=>{form.forEach(u=>{const x=getI(u);let n=0;for(let l=lvOf(x);l<Math.min(MAXLV,lvOf(x)+5);l++)n+=needExp(l);gainExp(x,n-(x.exp||0))});save();setup()};
  team.querySelectorAll('.stg button').forEach(b=>b.onclick=()=>{stage=+b.dataset.g;setup()});
- team.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{bKind=b.dataset.bk;setup()});team.querySelectorAll('[data-be]').forEach(b=>b.onclick=()=>{bEl=b.dataset.be;setup()});
+ bBind(team,k=>{bKind=k;setup()},e=>{bEl=e;setup()});
  $('ulB').onclick=()=>{unlockAll=true;setup()};
  document.querySelector('.bstick').classList.add('setup');$('stickLo').innerHTML=`<div class="lo">${form.map((u,i)=>{const x=getI(u);return`<div class="lorow" style="--n:${x.awake.length}"><button class="ls ${sel===i?'sel':''}" data-s="${i}"><small>${POS[i]}</small>${x.name}</button>${x.awake.map(p=>`<button class="lb ${x.eq.includes(p)?'on':''}" data-u="${u}" data-p="${p}">${skRow('',x.parts[p],stats(x).atk,stats(x).spd)}</button>`).join('')}</div>`}).join('')}</div>`;
  $('stickLo').querySelectorAll('.ls').forEach(b=>b.onclick=()=>{sel=+b.dataset.s;setup()});
