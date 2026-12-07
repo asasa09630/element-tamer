@@ -27,7 +27,7 @@ h1{font-size:clamp(22px,4vw,32px);line-height:1.1;margin:4px 0 2px;font-weight:9
 .lorow button{min-height:40px;padding:6px 10px;font-size:13px;display:grid;text-align:left;flex:1 1 150px;line-height:1.35}
 .lorow button small{font-size:11px;font-weight:500;opacity:.85}.lorow{align-items:stretch}.lorow b{align-self:center}
 .sk{display:grid;grid-template-columns:auto 1fr auto;column-gap:6px;align-items:center;padding:4px 0;border-top:1px dashed var(--line);font-size:12px;line-height:1.3;text-align:left}
-.sk i{font-style:normal;font-size:11px;font-weight:900;color:#33434c;background:#e3ebf0;border-radius:6px;padding:1px 4px;min-width:2.7em;text-align:center;align-self:center;line-height:1.25}.sk i small{display:block;font-size:9px;font-weight:700;opacity:.8}
+.sk i{font-style:normal;font-size:11px;font-weight:900;color:#33434c;background:#e3ebf0;border-radius:6px;padding:2px 4px;min-width:4.4em;white-space:nowrap;text-align:center;align-self:center;line-height:1.25}.sk i small{display:block;font-size:9px;font-weight:700;opacity:.8}
 .sk.core i{background:#33434c;color:#fff}.sk.nm i{background:transparent;box-shadow:inset 0 0 0 1px #c9d4da;color:var(--mute)}.sk i:empty{display:none}
 .un .ub{display:inline-block;font-size:10px;font-weight:900;background:#e3ebf0;color:#33434c;border-radius:5px;padding:0 4px;margin:0 2px 0 4px}.sk .sn{font-weight:700}.sk .sc{font-size:10px;color:var(--mute);font-weight:500}
 .sk i{grid-row:span 2}.sk .sv{grid-column:2/4;font-size:11px;color:var(--mute);font-weight:500}.sk .sv b{color:var(--ink)}
@@ -36,7 +36,7 @@ h1{font-size:clamp(22px,4vw,32px);line-height:1.1;margin:4px 0 2px;font-weight:9
 body.simple .sk .sv,body.simple .rc .sk.nm,body.simple .rc .un,body.simple .dt{display:none}body.simple .sk .sv2{display:block}
 
 .legend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--mute);margin:4px 2px 8px}.legend[hidden]{display:none}.bflt{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0}.bflt b{font-size:13px;min-width:2.5em}.bflt button{min-height:0;padding:4px 10px;font-size:13px}.bflt button.on{background:#ffc93c;border-color:#e0a800}.bflt small{color:var(--mute);margin-left:4px}.bflt .chip{width:20px;height:20px;font-size:12px}.legend button{margin-left:auto;min-height:0;padding:4px 10px;font-size:12px}
-.skh{font-size:10px;font-weight:700;color:var(--mute);margin-top:6px;letter-spacing:1px}
+.skh{font-size:12px;font-weight:900;color:#4a5a63;margin-top:8px;padding-bottom:2px}.skh .dt{font-weight:500;color:var(--mute);font-size:11px}
 .lorow .lb .sk{border:0;padding:0}.lorow .lb .sk i{display:none}.lorow .lb .sk{grid-template-columns:1fr auto}.lorow .lb .sk .sv{grid-column:1/3}
 .lvl{display:flex;align-items:center;gap:5px;font-size:11px;margin:3px 0}.lvl small{color:var(--mute);white-space:nowrap}
 .xb{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;min-width:30px}.xb i{display:block;height:100%;background:#3ecf6a}
@@ -593,8 +593,8 @@ const skRow=(lb,s,atk,spd,c)=>`<div class="sk ${c||''}"><i>${lb}</i><span class=
 const SKT={hit:'🎯單體',big:'🎯打最多血',aoe:'💥全體',blaze:'💥全體・穿防',focus:'🎯必暴擊',exec:'🎯斬殺殘血',selfShield:'🛡自己',teamShield:'🛡全隊',healSelf:'💚自己',healAll:'💚全隊',healLow:'💚殘血隊友',spring:'💚全隊＋🛡',stunOne:'🎯單體＋😵',root:'💥全體＋😵',steam:'💥全體＋😵',freeze:'💥全體＋❄',slowOne:'🎯單體＋🐢',slowAll:'💥全體＋🐢',defDown:'🔻全體破防',haste:'⚡全隊加速',inv:'✨全隊無敵',bash:'🎯單體＋🛡自己'};
 const skTxt=s=>`${s.n}${rtag(s.r)}<span class="tt">${s.tag}</span>${s.mut?'<span class="tg" style="background:#e0447a">突變</span>':''}`;
 function card(x,cls,attr){const s=stats(x),d=DEF[x.kind];return`<button class="rc ${cls||''}" ${attr||''}><div class="hn"><span class="chip c-${x.el}">${EL[x.el].n}</span>${x.name}${x.acc?`<span class="chip c-${x.acc}" style="width:18px;height:18px;font-size:11px" title="副屬性">${EL[x.acc].n}</span>`:''}</div><div class="pos">${d.role}<span class="dt">・${genTxt(x)}</span></div>${lvLine(x)}${statLine(s)}
- <div class="skh">自動放</div>${skRow('普攻',{n:d.nm.n,k:'hit',p:d.nm.p,cd:1.3},s.atk,s.spd,'nm')}${skRow(`固定<small>${posName(x.kind,d.core.pos)}</small>`,d.core,s.atk,s.spd,'core')}
- <div class="skh">手按<span class="dt">（選 2 招上場）</span></div>${x.awake.map(p=>skRow(posName(x.kind,p),x.parts[p],s.atk,s.spd)).join('')}
+ <div class="skh">自動</div>${skRow('普攻',{n:d.nm.n,k:'hit',p:d.nm.p,cd:1.3},s.atk,s.spd,'nm')}${skRow(`固定・${posName(x.kind,d.core.pos)}`,d.core,s.atk,s.spd,'core')}
+ <div class="skh">手動<span class="dt">（選 2 招上場）</span></div>${x.awake.map(p=>skRow(posName(x.kind,p),x.parts[p],s.atk,s.spd)).join('')}
  <div class="un">沒覺醒：${slots(x.kind).filter(p=>!x.awake.includes(p)).map(p=>`<span class="ub">${posName(x.kind,p)}</span>${x.parts[p].part}`).join(' ')}</div>${d.weak?`<div class="weak">缺點：${d.weak}</div>`:''}</button>`}
 
 function showTab(tb){
@@ -712,7 +712,7 @@ function start(){
 function buildTeam(){
  team.className='team';
  team.innerHTML=heroes.map((h,i)=>`<div class="hp" id="hp${i}"><div class="hn"><span class="chip c-${h.el}">${EL[h.el].n}</span>${h.name}<span class="rar" style="background:${h.evo?'#e0447a':'#5a6e67'}">Lv ${h.lv}${h.evo?'★':''}・${h.gen} 代</span></div><div class="pos">${POS[h.slot]}・${h.role}</div><div class="bar"><b></b><i></i></div><div class="nums"><span class="hpn"></span><span class="shn"></span></div>${statLine(h)}<div class="auto">自動：${h.auto.map(s=>s.core?`<b>${s.n}</b>(固定)`:s.n).join('、')}</div><div class="sk">${h.sp.map((s,j)=>`<button class="btn" data-h="${i}" data-k="${j}" style="--el:${h.el==='light'?'#c9952a':EL[h.el].c}"><span>${s.n}${rtag(s.r)}</span><small>${s.d}</small></button>`).join('')}</div></div>`).join('')+
- `<details style="grid-column:1/-1;margin-top:4px"><summary>這場的技能說明</summary><div class="bsk">${heroes.map(h=>`<div><b>${h.name}</b>${[...h.auto.map(s=>({s,m:s.core?'固定':'普攻'})),...h.sp.map(s=>({s,m:'手按'}))].map(({s,m})=>skRow(m,{...s,cd:s.r?s.cd:s.cd*h.spd/100},h.atk,h.spd)).join('')}</div>`).join('')}</div></details>`+
+ `<details style="grid-column:1/-1;margin-top:4px"><summary>這場的技能說明</summary><div class="bsk">${heroes.map(h=>`<div><b>${h.name}</b>${[...h.auto.map(s=>({s,m:s.core?'固定':'普攻'})),...h.sp.map(s=>({s,m:'手動'}))].map(({s,m})=>skRow(m,{...s,cd:s.r?s.cd:s.cd*h.spd/100},h.atk,h.spd)).join('')}</div>`).join('')}</div></details>`+
  `<details id="dmD" style="grid-column:1/-1;margin-top:4px"><summary>傷害表（打的時候也會更新）</summary><div id="dmT">${dmgTable(heroes,false)}</div></details>`;
  refs=heroes.map((h,i)=>{const r=$('hp'+i);return{r,bar:r.querySelector('.bar i'),shb:r.querySelector('.bar b'),hpn:r.querySelector('.hpn'),shn:r.querySelector('.shn'),btns:[...r.querySelectorAll('.btn')]}});
  team.querySelectorAll('.btn').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(heroes[+b.dataset.h],heroes[+b.dataset.h].sp[+b.dataset.k])}));
