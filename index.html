@@ -1192,7 +1192,7 @@ function tdOnRoom(r){
  tdUI()}
 function tdBegin(r){ // 開打；中途重新整理回來的話，已經打完的波數直接算完（不顯示）
  TD.n=0;TD.base=TDBASE;TD.S=null;TD.endAt=0;TD.vp=[];TD.inc=[];TD.tot={};TDVIS=false;
- while(r.g&&r.g[TD.n]&&r.g[TD.n+1]){const S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);while(!S.end)tdStep(S);tdRec(S);if(S.end==='lose'){TD.base=0;break}TD.base=S.base;TD.endAt=r.gt&&r.gt[TD.n]?r.gt[TD.n]+S.tt*1000:0;TD.n++}
+ while(r.g&&r.g[TD.n]&&r.g[TD.n+1]){const S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);while(!S.end)tdStep(S);tdRec(S);if(S.end==='lose'){TD.base=0;break}TD.base=S.base;TD.endAt=r.gt&&r.gt[TD.n]?r.gt[TD.n]+S.tt*1000/((r.gs&&r.gs[TD.n])||1):0;TD.n++}
  if(TD.base<=0)return tdOver(TD.n);
  if(r.st==='over'&&!(r.g&&r.g[TD.n]))return tdOver(r.res?r.res.wv:TD.n);
  if(r.g&&r.g[TD.n])tdFight();else tdPrep()}
@@ -1201,9 +1201,9 @@ function tdRec(S){TD.vp[S.n]=S.E.P;TD.inc[S.n]=S.gold;const T=TD.tot;
  TD.last={ms:S.ms.map(m=>({u:m.u,oi:m.oi,name:m.name,dmg:m.dmg,heal:m.heal,sup:m.sup})),as:{...S.as},gold:S.gold}}
 const tdClone=x=>JSON.parse(JSON.stringify(x));
 function tdPrep(){TD.ph='prep';TD.S=null;TDFX=[];TD.sel=-1;TD.bt='';TD.bp=-1;const r=TD.room;TD.me=tdClone(tdEcon(r,TD.n,{...(r.pos||{})},TD.vp[TD.n-1],TD.inc).P[fbUid]||tdPl(null));if(!TD.me.p)TD.me.p=[-1,-1,-1];TD.prepT=TD.n===0?30:TDPREP-(TD.endAt?Math.max(0,(Date.now()-TD.endAt)/1000):0);banner(`第 ${TD.n+1} 波：佈陣時間`+(TD.n%5===4?'（王要來了！）':''),TD.n%5===4);tdUI()}
-function tdFight(){const r=TD.room;TD.S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);TD.ph='fight';TD.acc=0;TD.t0=(r.gt&&r.gt[TD.n])||0;TDFX=[];banner(`第 ${TD.n+1} 波開始！`);tdUI()}
+function tdFight(){const r=TD.room;TD.S=tdNew(r,TD.n,TD.base,r.g[TD.n],TD.vp[TD.n-1],TD.inc);TD.ph='fight';TD.acc=0;TD.t0=(r.gt&&r.gt[TD.n])||0;TD.gs=(r.gs&&r.gs[TD.n])||1;TDFX=[];banner(`第 ${TD.n+1} 波開始！`);tdUI()}
 function tdWaveEnd(){const S=TD.S;dHit('td');if(S.end==='lose'){tdRec(S);TD.base=0;return tdOver(TD.n)}
- tdRec(S);TD.base=S.base;TD.endAt=TD.t0?TD.t0+S.tt*1000:0;TD.n++;
+ tdRec(S);TD.base=S.base;TD.endAt=TD.t0?TD.t0+S.tt*1000/TD.gs:0;TD.n++;
  if(TD.room.g&&TD.room.g[TD.n])tdFight();else tdPrep()}
 async function tdOver(wv){
  TD.ph='over';TD.wv=wv;TD.S=null;const r=TD.room,key=TD.rid+'-'+r.seed;let aw='';
@@ -1234,7 +1234,7 @@ async function tdCommit(){ // 房主：鎖定這一波的站位
  try{const{db,fs}=await fbInit(),ref=fs.doc(db,'rooms',TD.rid);
   await fs.runTransaction(db,async tx=>{const x=(await tx.get(ref)).data();if(!x||x.host!==fbUid||x.st!=='play'||(x.g&&x.g[n]))return;
    const pos={};tdOrder(x).forEach(u=>{pos[u]=(x.pos&&x.pos[u])||{}});if(TD.me)pos[fbUid]=tdClone(TD.me);
-   tx.update(ref,{['g.'+n]:pos,['gt.'+n]:Date.now()+1500,['pos.'+fbUid]:pos[fbUid]})})}catch(e){TD.msg='開始下一波失敗，重試中…'+tdErr(e)}
+   tx.update(ref,{['g.'+n]:pos,['gt.'+n]:Date.now()+1500,['gs.'+n]:x.sp||2,['pos.'+fbUid]:pos[fbUid]})})}catch(e){TD.msg='開始下一波失敗，重試中…'+tdErr(e)}
  setTimeout(()=>{TD.busy=false},1500)}
 async function tdTakeover(){ // 房主斷線太久：其他人接手當房主
  TD.busy=true;const n=TD.n,old=TD.room.host;
@@ -1242,6 +1242,7 @@ async function tdTakeover(){ // 房主斷線太久：其他人接手當房主
   await fs.runTransaction(db,async tx=>{const x=(await tx.get(ref)).data();if(!x||x.host!==old||(x.g&&x.g[n]))return;tx.update(ref,{host:fbUid})});
   banner('房主好像斷線了，由你接手當房主')}catch(e){}
  setTimeout(()=>{TD.busy=false},1500)}
+async function tdSpd(){const r=TD.room;if(!r)return;try{const{db,fs}=await fbInit();await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{sp:(r.sp||2)%3+1})}catch(e){tdMsg('改速度失敗'+tdErr(e))}}
 async function tdPushPos(){try{const{db,fs}=await fbInit();await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{['pos.'+fbUid]:tdClone(TD.me)})}catch(e){}}
 async function tdReady(){try{const{db,fs}=await fbInit();TD.posT=0;await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{...(TD.me?{['pos.'+fbUid]:tdClone(TD.me)}:{}),['rd.'+fbUid]:TD.n})}catch(e){tdMsg('送出失敗'+tdErr(e))}}
 async function tdStart(){try{const{db,fs}=await fbInit();await fs.updateDoc(fs.doc(db,'rooms',TD.rid),{st:'play',seed:(Math.random()*2147483000|0)+1,g:{},rd:{},pos:{}})}catch(e){tdMsg('開始失敗'+tdErr(e))}}
@@ -1272,7 +1273,7 @@ function tdFrame(dt){
  if(TD.msgT&&performance.now()-TD.msgT>4000){TD.msg='';TD.msgT=0;tdUI()}
  if(TD.ph==='fight'&&TD.S){const r=TD.room;
   if(r&&r.g&&r.g[TD.n+1]){TDVIS=false;while(!TD.S.end)tdStep(TD.S)} // 落後別人一波以上：直接算完
-  else if(TD.t0){const S=TD.S,tg=Math.floor((Date.now()-TD.t0)/1000/TDT);TDVIS=false;while(!S.end&&tg-Math.round(S.tt/TDT)>90)tdStep(S);TDVIS=tab==='td';let k=0;while(!S.end&&Math.round(S.tt/TDT)<tg&&k<200){tdStep(S);k++}TDVIS=false}
+  else if(TD.t0){const S=TD.S,tg=Math.floor((Date.now()-TD.t0)/1000*TD.gs/TDT);TDVIS=false;while(!S.end&&tg-Math.round(S.tt/TDT)>90)tdStep(S);TDVIS=tab==='td';let k=0;while(!S.end&&Math.round(S.tt/TDT)<tg&&k<200){tdStep(S);k++}TDVIS=false}
   else{TDVIS=tab==='td';TD.acc+=dt;let k=0;while(TD.acc>=TDT&&!TD.S.end&&k<200){tdStep(TD.S);TD.acc-=TDT;k++}TDVIS=false}
   if(TD.S.end)tdWaveEnd()}
  else tdTick(dt);
@@ -1361,6 +1362,7 @@ function tdUI(){
     (oth.length?'<div class="tdbar">'+oth.map(u=>'<button data-gv="'+u+'" '+(g<TDGIFT?'disabled':'')+'>🎁 送 '+TDGIFT+' 金給 '+escH(r.pl[u].n)+'</button>').join('')+'</div>':'')+
     '<div class="tdbar"><button class="go" id="tdReadyB" '+(rdMe?'disabled':'')+'>'+(rdMe?'✅ 已準備':'準備好了')+'</button></div>'
     :'')+
+   (TD.ph==='prep'||TD.ph==='fight'?'<div class="tdbar"><button id="tdSpdB">⏩ 全隊速度 '+(r.sp||2)+'x</button>'+(TD.ph==='fight'&&(r.sp||2)!==TD.gs?'<span class="hint">（這波 '+TD.gs+'x，下一波起生效）</span>':'<span class="hint">（誰按都會改全隊的）</span>')+'</div>':'')+
    '<h3>✨ 全隊技能</h3><div id="tdSk" class="tdsk"></div><h3>📊 傷害／治癒表</h3><div id="tdSt"></div>'+plist()+
    msg+'<div class="tdbar"><button id="tdLeaveB">離開（怪物會留在場上）</button></div>'}
  else if(ph==='over')h='<div class="stinfo"><div class="tdbig">撐過 '+TD.wv+' 波！</div><p>'+escH(TD.rw)+'</p></div><h3>📊 全場統計</h3><div id="tdSt"></div>'+plist()+msg+
@@ -1370,7 +1372,7 @@ function tdUI(){
  const ni=$('tdNick');if(ni){ni.value=nickGet();ni.oninput=()=>nickSet(ni.value.trim())}
  const ci=$('tdCode');if(ci){ci.value=TD.code||'';ci.oninput=()=>{TD.code=ci.value.trim()}}
  B('tdNewB',tdCreate);B('tdJoinB',()=>tdJoin($('tdCode').value));B('tdBackB',()=>{let l='';try{l=localStorage.getItem('ets-td')||''}catch(e){}tdJoin(l)});
- B('tdLeaveB',tdLeave);B('tdStartB',tdStart);B('tdReadyB',tdReady);B('tdAgainB',()=>{tdLeaveLocal('');tdCoopLoad()});
+ B('tdLeaveB',tdLeave);B('tdSpdB',tdSpd);B('tdStartB',tdStart);B('tdReadyB',tdReady);B('tdAgainB',()=>{tdLeaveLocal('');tdCoopLoad()});
 
  B('tdCopyB',()=>{const l=location.origin+location.pathname+'#td-'+TD.rid;navigator.clipboard.writeText(l).then(()=>tdMsg('已複製邀請連結，貼給朋友就能加入。'),()=>tdMsg('複製失敗，請手動選取上面的連結。'))});
  v.querySelectorAll('.tdme button[data-j]').forEach(b=>b.onclick=()=>{TD.sel=+b.dataset.j;TD.bt='';tdUI()});
