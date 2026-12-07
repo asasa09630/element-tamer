@@ -200,6 +200,7 @@ details.dsk{margin:0;padding:0;background:none;border-radius:0;box-shadow:none}d
 .tut.min{width:auto;left:auto;right:10px;transform:none;padding:0;background:none;box-shadow:none}.tut.min button{min-height:40px;font-size:14px;background:#ff8a3c;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 body.tutOn{padding-bottom:170px}
 .tutH{outline:4px solid #ff8a3c!important;outline-offset:2px;animation:tutP 1s ease-in-out infinite}@keyframes tutP{50%{outline-color:#ffd23c;outline-offset:5px}}
+details.howto{margin:10px 0 12px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 @media(max-width:600px){.hn{font-size:13px}.btn{font-size:13px}.hp{padding:6px}.team{gap:6px}}
 </style>
@@ -209,14 +210,6 @@ body.tutOn{padding-bottom:170px}
 <div class="wrap">
 <h1>元素馴獸師（試玩）</h1>
 <p class="sub">每隻怪有 6 個部位：1 個<b>固定</b>部位（固定招，自動放），另外隨機 3 個部位「覺醒」變成招式。打關卡拿融合石和新怪物，到「背包・融合」把不要的怪的招式<b>傳承</b>給主力。</p>
-<div class="tabs"><button id="tabB" class="on">戰鬥</button><button id="tabF">背包・融合</button><button id="tabP">PvP</button><button id="tabG">抽獎</button><button id="tabT">塔防</button><button id="tabR">排行榜</button></div>
-<div id="legend" class="legend"><span>🎯單體</span><span>💥全體</span><span>🛡護盾</span><span>💚補血</span><span>😵暈</span><span>🐢變慢</span><span>❄冰凍</span><span>🔻破防</span><span>⚡加速</span><button id="detB"></button></div>
-<div id="fuseV" hidden></div><div id="gachaV" hidden></div><div id="rankV" hidden></div><div id="tdV" hidden><div id="tdStage"></div><div id="tdBody"></div></div><div id="pvpV" hidden><div id="pvStage" hidden></div><div id="pvBody"></div></div>
-<div id="battleV">
-<div class="bstick"><div class="hud"><span id="wv">準備中</span><span id="nx"></span><span class="sp"></span><button class="go" id="goB" hidden>開始</button><button id="autoB">自動：關</button><button id="spdB">1x</button></div>
-<div class="field" id="field"><canvas id="cv"></canvas><div id="ban" class="ban"></div><div id="ov" class="ov show"></div></div><div id="stickLo"></div></div>
-<div id="team" class="team"></div>
-</div>
 <details class="howto"><summary>📘 怎麼玩</summary>
 <p><button id="tutB">🎓 開始新手教學（一步一步帶你玩）</button></p>
 <details open><summary>🎮 先看這裡：遊戲流程</summary><ol>
@@ -269,6 +262,14 @@ body.tutOn{padding-bottom:170px}
 <li><b>排行榜</b>：看無盡試煉的全服名次和自己的排名。</li>
 </ul></details>
 </details>
+<div class="tabs"><button id="tabB" class="on">戰鬥</button><button id="tabF">背包・融合</button><button id="tabP">PvP</button><button id="tabG">抽獎</button><button id="tabT">塔防</button><button id="tabR">排行榜</button></div>
+<div id="legend" class="legend"><span>🎯單體</span><span>💥全體</span><span>🛡護盾</span><span>💚補血</span><span>😵暈</span><span>🐢變慢</span><span>❄冰凍</span><span>🔻破防</span><span>⚡加速</span><button id="detB"></button></div>
+<div id="fuseV" hidden></div><div id="gachaV" hidden></div><div id="rankV" hidden></div><div id="tdV" hidden><div id="tdStage"></div><div id="tdBody"></div></div><div id="pvpV" hidden><div id="pvStage" hidden></div><div id="pvBody"></div></div>
+<div id="battleV">
+<div class="bstick"><div class="hud"><span id="wv">準備中</span><span id="nx"></span><span class="sp"></span><button class="go" id="goB" hidden>開始</button><button id="autoB">自動：關</button><button id="spdB">1x</button></div>
+<div class="field" id="field"><canvas id="cv"></canvas><div id="ban" class="ban"></div><div id="ov" class="ov show"></div></div><div id="stickLo"></div></div>
+<div id="team" class="team"></div>
+</div>
 <p class="note">角色、數值都是試玩用的暫定內容，不是正式設計。</p>
 </div>
 <script>
@@ -1596,7 +1597,7 @@ function tutNow(){ // 回傳 [說明, 要亮框的東西, 按鈕]
    if(!fPick)return['③ 從素材的招式裡選 <b>1 招</b>。它會放到主角的<b>同一個部位</b>。','#fuseV .ipk'];
    if(!fDrop)return['④ 主角這個部位還是空的，放進去會多一招，所以要選一招<b>拿掉</b>（看上面的部位圖）。',()=>{const b=document.querySelector('[data-dr]');return b&&b.parentNode}];
    return['⑤ 看<b>「傳承後長這樣」</b>確認一下，按 <b>傳承</b>！','#doF']}
-  if(n===5)return['🎉 <b>教學完成！</b><br>之後可以：升級、Lv 10 進化、<b>PvP</b>、<b>抽獎</b>、和朋友玩<b>塔防</b>、衝<b>排行榜</b>。<br>規則都在最下面的「📘 怎麼玩」，那裡也能重看教學。','',['完成',()=>{tutAdv('done');tutSync()}]];
+  if(n===5)return['🎉 <b>教學完成！</b><br>之後可以：升級、Lv 10 進化、<b>PvP</b>、<b>抽獎</b>、和朋友玩<b>塔防</b>、衝<b>排行榜</b>。<br>規則都在上面的「📘 怎麼玩」，那裡也能重看教學。','',['完成',()=>{tutAdv('done');tutSync()}]];
   return null}
  return null}
 function tutSync(){
@@ -1612,7 +1613,7 @@ function tutSync(){
   :'<div class="tutT">🎓 新手教學 <small>'+Math.min(6,+TUT+1)+' / 6</small><span class="sp"></span><button data-x="min">收起</button><button data-x="skip">略過教學</button></div><p>'+txt+'</p>'+(bt?'<button class="go" data-x="bt">'+bt[0]+'</button>':'');
  tb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;
   if(x==='min'){tutMin=true;tutSync()}else if(x==='open'){tutMin=false;tutSync()}
-  else if(x==='skip'){tutAdv('done');tutSync();banner('想重看教學：最下面「📘 怎麼玩」')}else if(bt)bt[1]()});
+  else if(x==='skip'){tutAdv('done');tutSync();banner('想重看教學：上面「📘 怎麼玩」')}else if(bt)bt[1]()});
  if(el&&!tutMin){const b=el.getBoundingClientRect(),lim=innerHeight-tb.offsetHeight-16;if(b.top<0||b.bottom>lim)el.scrollIntoView({block:'center',behavior:'smooth'})}}
 setTimeout(()=>{if(TUT===null){if(prog.some(v=>v>0))tutAdv('done');else tutAdv('0')}$('tutB').onclick=tutStart;tutSync();setInterval(tutSync,300)},0);
 load();$('tabB').onclick=()=>showTab('battle');$('tabF').onclick=()=>{if(state==='play'){banner('戰鬥中不能融合');return}showTab('fuse')};
