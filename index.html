@@ -375,6 +375,28 @@ const DEF={
    P('mo','小牙','暗咬','big',1.8,8,'普通','輸出','單體傷害'),P('mo','吸血牙','吸血','healSelf',3,10,'稀有','補血','自己回血'),P('mo','影牙','噬影','exec',5,24,'史詩','輸出','血少的敵人 ×2'),
    P('bk','軟毛','影遁','selfShield',2.5,9,'普通','護盾','自己護盾'),P('bk','影紋背','影步','haste',5,16,'稀有','輔助','全隊冷卻加快'),P('bk','夜幕背','暗夜護幕','teamShield',5,20,'史詩','護盾','全隊大護盾'),
    P('tl','細尾','甩尾','big',1.8,8,'普通','輸出','單體傷害'),P('tl','鉤尾','影鉤','exec',2.6,11,'稀有','輸出','血少的敵人 ×2'),P('tl','月牙尾','月影斬','blaze',1.6,16,'史詩','範圍','全體、無視防禦')]}
+ ,
+ crab:{name:'雷殼蟹',el:'thunder',role:'坦克',hp:960,atk:50,def:70,spd:72,crit:5,nm:{n:'夾擊',p:.6},posN:{hd:'觸角',lg:'鉗',tl:'腹甲'},
+  core:P('bk','電殼','帶電殼','teamShield',1.6,8,'','護盾','全隊護盾'),
+  pool:[P('hd','短觸角','電波','slowOne',.5,8,'普通','控場','一隻變慢'),P('hd','雷觸角','連鎖電擊','aoe',.8,11,'稀有','範圍','打全體'),P('hd','避雷觸角','雷霆壁','inv',3,38,'傳說','護盾','全隊無敵 3 秒'),
+   P('ey','小眼','盯梢','defDown',4,10,'普通','輔助','敵人受傷 +30%'),P('ey','電眼','麻痺光','root',.8,12,'稀有','控場','定身＋打斷蓄力'),P('ey','雷達眼','雷鳴','steam',.8,18,'史詩','控場','全體傷害＋暈 1 秒'),
+   P('mo','小口','吐泡','healSelf',3,10,'普通','補血','自己回血'),P('mo','雷泡口','雷泡護','teamShield',4.5,14,'稀有','護盾','全隊護盾'),P('mo','磁暴口','磁暴','aoe',1.5,20,'史詩','範圍','全體重擊'),
+   P('tl','硬腹','硬殼','selfShield',5,9,'普通','護盾','自己大護盾'),P('tl','電腹','充電','haste',5,16,'稀有','輔助','全隊冷卻加快'),P('tl','雷腹甲','雷甲反擊','bash',2.2,18,'史詩','護盾','傷害＋自己護盾'),
+   P('lg','小鉗','鉗擊','big',1.8,9,'普通','輸出','單體傷害'),P('lg','電鉗','電鉗衝撞','bash',1.6,10,'稀有','護盾','傷害＋自己護盾'),P('lg','雷霆巨鉗','巨鉗碎','exec',4.5,22,'史詩','輸出','血少的敵人 ×2')]},
+ rabbit:{name:'霜絨兔',el:'ice',role:'補師',hp:680,atk:56,def:40,spd:112,crit:5,nm:{n:'雪球',p:.42},posN:{hd:'耳朵'},
+  core:P('hd','長耳','霜絨守護','spring',.8,8,'','補血','全隊回血＋小護盾'),
+  pool:[P('ey','圓眼','雪光','slowOne',.5,8,'普通','控場','一隻變慢'),P('ey','冰瞳','看穿','focus',2.2,12,'稀有','輸出','必定暴擊'),P('ey','極光瞳','雪盲','slowAll',.7,16,'史詩','控場','全體變慢'),
+   P('mo','三瓣嘴','啃冰','healSelf',3,10,'普通','補血','自己回血'),P('mo','霜息嘴','涼風','healAll',3.5,15,'稀有','補血','全隊回血'),P('mo','雪蓮嘴','雪蓮','healAll',4.8,22,'史詩','補血','全隊大回血'),
+   P('bk','絨毛','絨毛護身','selfShield',3,8,'普通','護盾','自己護盾'),P('bk','霜絨背','霜之帳','teamShield',3.5,13,'稀有','護盾','全隊護盾'),P('bk','雪原披毛','雪原之歌','spring',4.5,32,'傳說','補血','全隊大回血＋護盾'),
+   P('tl','球尾','雪霧','defDown',4,10,'普通','輔助','敵人受傷 +30%'),P('tl','絨尾','暖冬','haste',5,16,'稀有','輔助','全隊冷卻加快'),P('tl','冰晶尾','冰霜之泉','spring',2.5,18,'史詩','補血','全隊回血＋護盾'),
+   P('lg','短腿','後踢','big',2,9,'普通','輸出','單體傷害'),P('lg','雪靴腿','踏雪','root',.8,12,'稀有','控場','定身＋打斷蓄力'),P('lg','月兔腿','冰柱雨','aoe',1.1,16,'史詩','範圍','打全體')]},
+ moth:{name:'夜燈蛾',el:'dark',role:'控場',hp:620,atk:70,def:32,spd:115,crit:10,nm:{n:'鱗粉',p:.45},posN:{hd:'觸角',bk:'翅膀',tl:'腹部'},
+  core:P('bk','暗紋翅','暗鱗粉','steam',.4,9,'','控場','全體傷害＋暈 1 秒'),
+  pool:[P('hd','細觸角','暗波','big',1.8,8,'普通','輸出','單體傷害'),P('hd','羽觸角','惑亂','root',1,12,'稀有','控場','定身＋打斷蓄力'),P('hd','月蝕觸角','永眠','freeze',1.1,36,'傳說','控場','全體凍結 4 秒'),
+   P('ey','複眼','注視','slowOne',.5,8,'普通','控場','一隻變慢'),P('ey','幻光眼','看穿','focus',2.4,12,'稀有','輸出','必定暴擊'),P('ey','妖瞳','夢魘之眼','defDown',8,18,'史詩','輔助','敵人受傷 +30%（久）'),
+   P('mo','細口','吸蜜','healSelf',3,10,'普通','補血','自己回血'),P('mo','長吻','毒吻','defDown',5,13,'稀有','輔助','敵人受傷 +30%'),P('mo','夜吻','吸取','exec',4.5,22,'史詩','輸出','血少的敵人 ×2'),
+   P('tl','短腹','暗粉彈','aoe',.5,10,'普通','範圍','打全體'),P('tl','螢光腹','誘光','slowAll',.7,15,'稀有','控場','全體變慢'),P('tl','夜燈腹','夜燈','blaze',1.6,16,'史詩','範圍','全體、無視防禦'),
+   P('lg','細腳','鱗粉護身','selfShield',3,8,'普通','護盾','自己護盾'),P('lg','毛腳','夜風','haste',5,16,'稀有','輔助','全隊冷卻加快'),P('lg','幻影腳','幻影帳','teamShield',5,20,'史詩','護盾','全隊大護盾')]}
 };
 for(const k in DEF)DEF[k].core.core=1;
 const KINDS=Object.keys(DEF),COMMON=KINDS.filter(k=>k!=='dragon');
@@ -388,7 +410,10 @@ const STAGES=[
  {n:'泉水林',sc:1.12,slam:12,tip:'治療史萊姆（頭上十字）會幫同伴回血，用範圍技一起清',waves:[['water','water:heal','water','ice'],['wood','wood:heal','ice:armor','wood','ice'],['ice:heal','fire','water:heal','ice:armor','fire','water'],{els:['water:heal','ice:armor','water'],boss:'water',swEl:'ice'}]},
  {n:'分裂沼澤',sc:1.2,slam:11,tip:'分裂史萊姆（比較大）打倒會分成兩隻小的',waves:[['wood:split','thunder','wood:split'],['thunder:split','water','thunder:split','water:heal'],['wood:split','rock:armor','thunder:split','wood:split','ice:heal'],{els:['wood:split','thunder:split','rock:heal'],boss:'thunder',swEl:'wood'}]},
  {n:'雙王對決',sc:1.25,slam:11,tip:'冰王和岩王一起來，重擊更頻繁。打斷、護盾、無敵要分開用',waves:[['fire','water','wood','rock:armor','ice:heal'],['thunder:split','water:armor','fire:split','wood:heal','ice'],['fire:armor','rock:armor','ice:armor','thunder:heal','water:split','wood:split'],{els:['fire:heal','water:armor'],boss:'ice',swEl:'fire',boss2:'rock',sw2:'water',bhp:.6}]},
- {n:'光暗神殿',sc:1.45,slam:10,tip:'光和暗互剋：帶光打暗、帶暗打光都 1.5 倍。王血剩一半會從光變暗',waves:[['light','light','dark','light'],['dark','light:heal','dark','dark:armor'],['light:split','dark','light:armor','dark:split','fire'],['dark:heal','light:armor','dark','light','ice','thunder'],{els:['dark:armor','light:heal'],boss:'light',swEl:'dark'}]}
+ {n:'光暗神殿',sc:1.45,slam:10,tip:'光和暗互剋：帶光打暗、帶暗打光都 1.5 倍。王血剩一半會從光變暗',waves:[['light','light','dark','light'],['dark','light:heal','dark','dark:armor'],['light:split','dark','light:armor','dark:split','fire'],['dark:heal','light:armor','dark','light','ice','thunder'],{els:['dark:armor','light:heal'],boss:'light',swEl:'dark'}]},
+ {n:'風暴高原',sc:2.6,slam:10,hi:1,tip:'高等級挑戰（建議 Lv 22 以上、進化過）。雷、冰、水很多；新機制：王血剩 30% 會狂暴，重擊間隔變一半',waves:[['thunder','ice:armor','thunder','water:heal'],['ice:split','thunder:armor','water','thunder','ice:heal'],['water:armor','thunder:split','ice','water:heal','thunder','ice:armor'],['thunder:heal','ice:split','water:split','thunder:armor','rock','fire'],{els:['ice:armor','water:heal','thunder'],boss:'thunder',swEl:'ice',rage:1}]},
+ {n:'幽影迷宮',sc:2.5,slam:9,hi:1,tip:'高等級挑戰（建議 Lv 27 以上）。暗、光、岩混著來，最後兩隻王都會狂暴。範圍技和打斷都很重要',waves:[['dark','dark:armor','light:heal','rock:armor'],['dark:split','rock','light:split','dark:heal','rock:armor'],['light:armor','dark:split','rock:heal','dark','light:split','rock'],['dark:heal','light:heal','rock:armor','dark:armor','light','dark:split'],{els:['rock:armor','light:heal'],boss:'dark',swEl:'rock',boss2:'light',sw2:'dark',bhp:.65,rage:1}]},
+ {n:'元素王座',sc:3.1,slam:9,hi:1,tip:'最終關（建議 Lv 30 二段進化）。8 種屬性全部出現，最後是三隻王：兩隻小王加一隻狂暴的大王',waves:[['fire:armor','water:heal','wood:split','thunder'],['rock:armor','ice:heal','light:split','dark','fire'],['thunder:armor','wood:heal','water:split','ice:armor','dark:split','light'],['fire:heal','rock:split','ice:armor','light:heal','dark:armor','water','thunder:split'],{els:['wood:heal','rock:armor'],boss:'fire',swEl:'water',boss2:'ice',sw2:'thunder',bhp:.55},{els:['light:heal','dark:armor','thunder:split'],boss:'dark',swEl:'light',rage:1}]}
 ].map(s=>({...s,waves:s.waves.map(x=>Array.isArray(x)?{els:x}:x)}));
 // 無盡試煉：波數無限，越後面越強；每 5 波一隻王。成績記在排行榜（目前只存在這台裝置）
 STAGES.push({n:'無盡試煉',endless:1,sc:.7,slam:12,tip:'波數無限、越來越強，每 5 波出一隻王。比誰撐最多波，成績會上排行榜。每撐過 3 波得 1 顆融合石。',waves:[]});
@@ -576,7 +601,7 @@ function mkInst(kind,gen){
  x.eq=bestEq(x);return x;
 }
 // ---------- 等級、進化 ----------
-const MAXLV=30,EVOLV=10,EVO2LV=30,EVO2C=5,EVN2={turtle:'萬古樹龜',fox:'焚天狐',fish:'滄海鰭王',deer:'翠冠聖鹿',dragon:'焚世龍皇',weasel:'霹靂貂王',rhino:'崩岳犀',owl:'永凍鴞神',shark:'海嘯鯊皇',bird:'天曦凰雀',cat:'冥夜貓皇'},EVN={turtle:'森甲巨龜',fox:'熾焰狐',fish:'潮汐鰭',deer:'森角鹿',dragon:'煉獄龍',weasel:'雷霆貂',rhino:'山岳犀',owl:'冰皇鴞',shark:'怒濤鯊',bird:'日冕雀',cat:'夜王貓'};
+const MAXLV=30,EVOLV=10,EVO2LV=30,EVO2C=5,EVN2={turtle:'萬古樹龜',fox:'焚天狐',fish:'滄海鰭王',deer:'翠冠聖鹿',dragon:'焚世龍皇',weasel:'霹靂貂王',rhino:'崩岳犀',owl:'永凍鴞神',shark:'海嘯鯊皇',bird:'天曦凰雀',cat:'冥夜貓皇',crab:'天雷蟹皇',rabbit:'月霜兔神',moth:'冥燈蛾后'},EVN={turtle:'森甲巨龜',fox:'熾焰狐',fish:'潮汐鰭',deer:'森角鹿',dragon:'煉獄龍',weasel:'雷霆貂',rhino:'山岳犀',owl:'冰皇鴞',shark:'怒濤鯊',bird:'日冕雀',cat:'夜王貓',crab:'雷霆蟹',rabbit:'雪原兔',moth:'幽月蛾'};
 const lvOf=x=>x.lv||1,needExp=lv=>20+lv*10; // 升下一級要的經驗
 function gainExp(x,n){const lv0=lvOf(x);x.lv=lv0;x.exp=(x.exp||0)+n;while(x.lv<MAXLV&&x.exp>=needExp(x.lv)){x.exp-=needExp(x.lv);x.lv++}if(x.lv>=MAXLV)x.exp=0;return x.lv-lv0}
 const canEvo=x=>(!x.evo&&lvOf(x)>=EVOLV)||((x.evo&&x.evo<2)&&lvOf(x)>=EVO2LV);
@@ -832,6 +857,7 @@ function dmgE(h,e,p,nodef,crit){
  const cr=crit||Math.random()*100<h.crit,m=mult(h.el,e.el),v=Math.max(1,Math.round(h.atk*p*(cr?1.5:1)*m*(e.vul>0?1.3:1)*(nodef?1:100/(100+e.def))));rec(h,'dmg',Math.min(v,Math.max(0,e.hp)),CUR&&CUR.s.n);e.hp-=v;e.hit=.12;sfx(cr||m>1?'crit':'hit');
  float(e.x+(Math.random()*16-8),e.y-e.r*1.6,(cr?'暴 ':'')+v+(m>1?' 剋!':''),m>1?'#ffe15a':cr?'#ffb347':m<1?'#b8c4c9':'#fff',m>1||cr);
  if(e.boss&&e.swEl&&!e.sw&&e.hp>0&&e.hp<e.max/2){e.sw=1;e.el=e.swEl;banner(`王變成${EL[e.el].n}屬性了！`,1);fx.push({k:'ring',x:e.x,y:e.y-e.r,c:EL[e.el].c,t:0,life:.6})}
+ if(e.boss&&e.rage&&!e.rg&&e.hp>0&&e.hp<e.max*.3){e.rg=1;e.chg=Math.min(e.chg,STG.slam*.5);banner('王狂暴了！重擊變快',1);fx.push({k:'ring',x:e.x,y:e.y-e.r,c:'#ff3a3a',t:0,life:.6})}
 }
 function hitHero(h,a,el){
  if(h.dead)return;if(h.inv>0){float(h.x,GY-70,'無敵','#ffe15a');return}
@@ -898,13 +924,13 @@ function press(h,s){
 function startWave(i){
  w=i;waveActive=true;sfx(i%5===4?'boss':'wave');if(STG.endless){SC=STG.sc*(1+.035*i);if(!WAVES[i+1])WAVES.push(genWave(i+1))}const wd=WAVES[i];
  spawnQ=wd.els.map(s=>{const[el,type]=s.split(':');return{el,type}});
- if(wd.boss)spawnQ.splice(1,0,{el:wd.boss,boss:1,swEl:wd.swEl,bhp:wd.bhp});
- if(wd.boss2)spawnQ.push({el:wd.boss2,boss:1,swEl:wd.sw2,bhp:wd.bhp});
- spawnT=.3;banner(wd.boss?(wd.boss2?'最後一波：兩隻王一起來了！':'最後一波：王來了！'):`第 ${i+1} 波`,!!wd.boss);
+ if(wd.boss)spawnQ.splice(1,0,{el:wd.boss,boss:1,swEl:wd.swEl,bhp:wd.bhp,rage:wd.rage});
+ if(wd.boss2)spawnQ.push({el:wd.boss2,boss:1,swEl:wd.sw2,bhp:wd.bhp,rage:wd.rage});
+ spawnT=.3;const pre=!STG.endless&&i===WAVES.length-1?'最後一波：':'';banner(wd.boss?(wd.boss2?pre+'兩隻王一起來了！':pre+'王來了！'):`第 ${i+1} 波`,!!wd.boss);
 }
 function spawn(q){
  const lv=w+1;
- if(q.boss){const hp=Math.round(BOSS.hp*SC*(q.bhp||1));enemies.push({el:q.el,boss:1,swEl:q.swEl,hp,max:hp,atk:BOSS.atk*SC,def:BOSS.def,as:1.3,at:1,x:W+60,y:GY+4,r:q.bhp&&q.bhp<1?36:46,spd:32,chg:STG.slam-1+Math.random()*2,warned:0,hit:0,stun:0,ph:Math.random()*6});return}
+ if(q.boss){const hp=Math.round(BOSS.hp*SC*(q.bhp||1));enemies.push({el:q.el,boss:1,swEl:q.swEl,rage:q.rage,hp,max:hp,atk:BOSS.atk*SC,def:BOSS.def,as:1.3,at:1,x:W+60,y:GY+4,r:q.bhp&&q.bhp<1?36:46,spd:32,chg:STG.slam-1+Math.random()*2,warned:0,hit:0,stun:0,ph:Math.random()*6});return}
  let hp=(SL.hp+SL.hpL*lv)*SC,atk=(SL.atk+SL.atkL*lv)*SC,def=SL.def,r=22;
  if(q.type==='armor'){hp*=1.2;def=90}
  if(q.type==='heal'){hp*=.9}
@@ -940,7 +966,7 @@ function step(dt){
   if(e.boss&&e.x<W-10){
    e.chg-=dt;
    if(e.chg<=3&&!e.warned){e.warned=1;banner('王在蓄力！3 秒後全體重擊',1)}
-   if(e.chg<=0){alive().forEach(x=>hitHero(x,BOSS.slam*SC,e.el));shake=.6;e.chg=STG.slam;e.warned=0;fx.push({k:'ring',x:215,y:GY-30,c:'#ff4a3a',t:0,life:.5,R:220})}
+   if(e.chg<=0){alive().forEach(x=>hitHero(x,BOSS.slam*SC,e.el));shake=.6;e.chg=STG.slam*(e.rg?.5:1);e.warned=0;fx.push({k:'ring',x:215,y:GY-30,c:'#ff4a3a',t:0,life:.5,R:220})}
   }
  });
  const born=[];
@@ -966,14 +992,14 @@ function endInf(){ // 無盡試煉結束：撐過的波數上排行榜
 function end(win){
  if(STG.endless)return endInf();
  tutWin=win;state='end';sfx(win?'win':'lose');const n=win?alive().length:0;dHit('play');if(win){dHit('win');if(n===3)dHit('star')}
- const first=win&&!(prog[stage]>0),gw=win?20+stage*10+(first?100:0):0;gem+=gw;
+ const first=win&&!(prog[stage]>0),fst=first&&STAGES[stage].hi?2:0,gw=win?20+stage*10+(first?100:0):0;gem+=gw;
  if(win&&n>(prog[stage]||0)){prog[stage]=n;try{localStorage.setItem('ets-prog',JSON.stringify(prog))}catch(e){}}
  const nx=win&&stage<STAGES.length-1&&!STAGES[stage+1].endless;let rw='';
  // 經驗：過關 30＋關卡×15，輸了 10＋撐到的波數×5；倒下的拿一半
  const ex=win?30+stage*15:10+Math.max(0,w)*5;
  const lvTxt=heroes.map((h,i)=>{const x=getI(form[i]);if(!x)return'';const g=gainExp(x,h.dead?Math.round(ex/2):ex);return`${x.name} Lv ${x.lv}${g?`<b style="color:#e0a800">（升 ${g} 級！）</b>`:''}${canEvo(x)?'<b style="color:#e0447a"> 可以進化！</b>':''}`}).join('、');
- if(win){const x=mkInst(Math.random()<.05?'dragon':COMMON[Math.random()*COMMON.length|0]);box.push(x);stones+=n;
-  rw=`<p>獲得：💎 ${gw}${first?'（第一次過關 +100）':''}、融合石 ×${n}、新怪物 <b>${x.name}</b>（覺醒：${awk(x).map(k=>k.n+'・'+k.r).join('、')}）</p>`}
+ if(win){const x=mkInst(Math.random()<.05?'dragon':COMMON[Math.random()*COMMON.length|0]);box.push(x);stones+=n+fst;
+  rw=`<p>獲得：💎 ${gw}${first?'（第一次過關 +100）':''}、融合石 ×${n+fst}${fst?'（高等級關卡第一次過關 +2）':''}、新怪物 <b>${x.name}</b>（覺醒：${awk(x).map(k=>k.n+'・'+k.r).join('、')}）</p>`}
  save();rw+=`<p>經驗 +${ex}（倒下的一半）：${lvTxt}</p>`;
  ov.innerHTML=win?`<div><h2>第 ${stage+1} 關 過關！</h2><div class="stars">${'★'.repeat(n)}${'☆'.repeat(3-n)}</div><p>存活 ${n} 隻（存活越多星越多）・傷害表在下面</p><div>${nx?'<button class="go" id="nextB">下一關</button> ':''}<button id="again">再玩一次</button> <button id="re">換隊伍</button></div><div class="rw">${rw}</div></div>`
  :`<div><h2>全滅了…</h2><p>撐到第 ${w+1} 波。試試換隊伍、換站位，或抓準時機放特殊技。</p><div><button class="go" id="again">再玩一次</button> <button id="re">換隊伍</button></div><div class="rw">${rw}</div></div>`;
@@ -1053,6 +1079,17 @@ function drawHero(h){
   ell(x-2,y-18,22,14,'#5b3a9a');cx.fillStyle='#4a2a80';[-14,-4,6,14].forEach(o=>cx.fillRect(x+o,y-10,5,10));ell(x+16,y-38,15,13,'#6b46b0');
   cx.fillStyle='#4a2a80';[[4,-46,6,-62,14,-48],[20,-48,28,-62,28,-44]].forEach(p=>{cx.beginPath();cx.moveTo(x+p[0],y+p[1]);cx.lineTo(x+p[2],y+p[3]);cx.lineTo(x+p[4],y+p[5]);cx.fill()});
   ell(x+12,y-40,3,4,'#ffe066');ell(x+22,y-40,3,4,'#ffe066');cx.fillStyle='#1a0f2e';cx.fillRect(x+11.5,y-43,1,6);cx.fillRect(x+21.5,y-43,1,6)}
+ else if(h.id==='crab'){const cl=Math.sin(t*5)*3;cx.strokeStyle='#9c7400';cx.lineWidth=4;cx.lineCap='round';[-22,-12,10,20].forEach(o=>{cx.beginPath();cx.moveTo(x+o*.6,y-12);cx.lineTo(x+o,y);cx.stroke()});
+  ell(x,y-20,32,17,'#f2c94c');ell(x,y-24,24,10,'#ffe066');cx.strokeStyle='#fff6b0';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-8,y-30);cx.lineTo(x-2,y-22);cx.lineTo(x+4,y-30);cx.lineTo(x+10,y-22);cx.stroke();
+  cx.strokeStyle='#e0a800';cx.lineWidth=4;cx.beginPath();cx.moveTo(x+22,y-24);cx.lineTo(x+34,y-40);cx.stroke();ell(x+38,y-46+cl,10,8,'#e0a800');cx.fillStyle='#fff8e0';cx.beginPath();cx.moveTo(x+40,y-46+cl);cx.lineTo(x+50,y-50+cl);cx.lineTo(x+46,y-42+cl);cx.fill();
+  cx.strokeStyle='#9c7400';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+4,y-34);cx.lineTo(x+2,y-46);cx.moveTo(x+14,y-34);cx.lineTo(x+16,y-46);cx.stroke();eyes(x+9,y-48,11,0)}
+ else if(h.id==='rabbit'){const ea=Math.sin(t*3)*3;ell(x-4,y-20,22,18,'#eaf8ff');ell(x-24,y-16,7,7,'#fff');ell(x+14,y-38,15,14,'#f4fbff');
+  ell(x+8,y-64+ea,5,15,'#eaf8ff');ell(x+20,y-63-ea,5,15,'#eaf8ff');ell(x+8,y-64+ea,2.4,10,'#9fdcef');ell(x+20,y-63-ea,2.4,10,'#9fdcef');
+  ell(x+27,y-35,3,2.5,'#ff9fb8');eyes(x+17,y-40,9,1);ell(x-8,y-30,3,3,'rgba(150,220,240,.9)');ell(x+2,y-12,3,3,'rgba(150,220,240,.9)')}
+ else if(h.id==='moth'){const fl=Math.sin(t*9)*7;cx.fillStyle='#4a2a80';cx.beginPath();cx.ellipse(x-14,y-40,24,16+fl*.4,-.5,0,Math.PI*2);cx.fill();cx.beginPath();cx.ellipse(x-10,y-20,16,10-fl*.2,.5,0,Math.PI*2);cx.fill();
+  ell(x-18,y-42,6,6,'#ffe066');ell(x-12,y-21,4,4,'#c9a6ff');ell(x+4,y-26,9,20,'#6b46b0');ell(x+8,y-48,10,10,'#7d58c4');
+  cx.strokeStyle='#c9a6ff';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+4,y-56);cx.quadraticCurveTo(x-2,y-70,x-8,y-70);cx.moveTo(x+12,y-56);cx.quadraticCurveTo(x+18,y-70,x+24,y-70);cx.stroke();
+  ell(x+4,y-49,2.6,3,'#ffe066');ell(x+12,y-49,2.6,3,'#ffe066')}
  else{ell(x,y-30,24,24,'#3aa0ff');cx.fillStyle='#1f6dc0';cx.beginPath();cx.moveTo(x-20,y-30);cx.lineTo(x-40,y-46);cx.lineTo(x-40,y-14);cx.fill();
   cx.beginPath();cx.moveTo(x-6,y-52);cx.quadraticCurveTo(x+4,y-68,x+12,y-50);cx.fill();ell(x+6,y-22,10,6,'#bfe4ff');eyes(x+6,y-36,12,0);
   const bo=(t*30)%40;ell(x+28,y-50-bo,4,4,'rgba(200,235,255,.7)')}
